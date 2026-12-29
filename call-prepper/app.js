@@ -50,7 +50,7 @@ const views = {
       <aside><h2>What to land</h2><p class="land">${esc(s.land)}</p><h2>How to say it</h2><p>${esc(s.say)}</p>
       ${s.qa.length ? '<h2>What they’ll ask</h2>' : ''}${s.qa.map(q => `<details><summary><small>${esc(q.who)}</small>${esc(q.q)}</summary><h3>How to answer</h3><p>${esc(q.a)}</p>
         <h3>Use this</h3>${q.proof ? `<p class="proof">${esc(q.proof)}<cite>${esc(q.file)}</cite></p>` : '<p>Nothing in your materials covers this. Find it before the meeting.</p>'}<h3>Avoid</h3><p>${esc(q.avoid)}</p></details>`).join('')}</aside></div>
-    <section class="gaps"><h2>${deck.gaps.length ? 'What’s missing before you go in' : 'Nothing’s missing. You’re ready.'}</h2><ul>${deck.gaps.map(g => `<li>${esc(g)}</li>`).join('')}</ul></section>` }
+    <section class="gaps"><h2>${deck.gaps.length ? 'What’s missing before you go in' : 'Your files have something for everyone you listed'}</h2><ul>${deck.gaps.map(g => `<li>${esc(g)}</li>`).join('')}</ul></section>` }
 }
 
 function show(next = view, message = '') {
