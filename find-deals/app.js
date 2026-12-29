@@ -31,13 +31,19 @@ const card = (r, i) => {
       <details><summary>First email</summary><textarea aria-label="First email to ${esc(c.name)}">${esc(t.mail)}</textarea><button data-do="copy">Copy email</button></details></div></article>`
 }
 
+const thin = () => {
+  if (state.view !== 'list' || rows.length > 5 || !/^[sml]$/.test(state.size)) return ''
+  const next = Object.keys(sizes).filter(k => /[sml]/.test(k) && k !== state.size).map(k => [k, find(companies, p, k, updated).length]).filter(x => x[1])
+  return next.length ? `<p class="more">I’d rather show you ${rows.length ? 'a few' : 'none'} than pad the list. ${next.map(([k, n]) => `<button data-do="size" data-k="${k}">See ${n} ${n === 1 ? sizes[k].replace('companies', 'company') : sizes[k]}</button>`).join(' ')}</p>` : ''
+}
+
 const views = {
   start: () => `<section class="hero"><div><h1>Find Deals</h1><p>Companies give away their plans in the jobs they post, the licenses they get and the work they win. Say what you sell and get a short list worth calling, with the reason why.</p>${ask()}
       <p class="try">Try ${examples.map(([t], i) => `<button data-do="example" data-i="${i}">${t}</button>`).join('')}</p><button class="ghost" data-do="spot">I spotted something myself</button></div>
     <section class="moves" aria-label="Clues from this week"><h2>What companies are giving away right now</h2>${moves.slice(0, 3).map(([c, j, q]) => `<div><b>${esc(c.name)}</b>${quote(q, j)}</div>`).join('')}<button data-do="shuffle">Show me others</button></section></section>`,
   list: () => `${ask()}<div class="line"><p role="status">${state.note || (rows.length ? `${Math.min(state.top, rows.length)} worth calling first${rows.length > state.top ? `, out of ${rows.length} with a reason to call` : ''}` : 'I don’t see a good reason to call anyone yet.')}</p>${signedIn() ? '' : `<form id="lock"><input type="password" aria-label="Password" placeholder="Password for AI" autocomplete="current-password" required><button>Turn on AI</button></form>`}</div>
     ${rows.length || state.note ? '' : `<p class="lead">Try naming the thing itself, like “payroll software” or “office cleaning”, or pick any size. You can also paste a job post you spotted.</p><button data-do="spot">Paste a job post</button>`}
-    ${rows.slice(0, state.top).map(card).join('')}${rows.length > state.top ? '<button data-do="more">Show more</button>' : ''} ${rows.length ? '<button data-do="csv">Download the list</button>' : ''}
+    ${rows.slice(0, state.top).map(card).join('')}${thin()}${rows.length > state.top ? '<button data-do="more">Show more</button>' : ''} ${rows.length ? '<button data-do="csv">Download the list</button>' : ''}
     ${state.smart ? '<p class="dim">AI wrote these from the clues shown. Check them before you call.</p>' : ''}`,
   saved: () => `<h1>Saved</h1><p class="lead">${rows.length ? 'The companies you kept, with their latest clues.' : 'Nothing here yet. Save a company from your list and it stays on this computer.'}</p>${rows.map(card).join('')}`,
   spot: () => `<h1>What did you spot?</h1><p class="lead">Seen a job post that made you think? Paste it here with the company’s name. Or just name the company and I’ll look for its job board.</p>
@@ -89,6 +95,7 @@ async function spot(f) {
 
 const actions = {
   example(d) { [state.text, state.size] = examples[d.i]; search() },
+  size(d) { state.size = d.k; search(); scrollTo(0, 0) },
   shuffle() { moves.push(...moves.splice(0, 3)); show() },
   spot: () => show('spot'), list: () => state.text ? search() : show('start'), more() { state.top += 6; show() },
   saved() { p ||= profile(state.text || 'what we do'); rows = [...companies.filter(c => state.saved.has(c.board)).map(c => spotted(c, p, updated)), ...newcomers.filter(f => state.saved.has(f.board)).map(f => fresh.read(f, p.text))]; show('saved') },

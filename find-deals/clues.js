@@ -1,7 +1,7 @@
 import { tools } from './needs.js'
 
 const thing = '(team|function|business|studio|capability|practice|office|facility|factory|plant|division|arm|program|network|market|region|country|vertical|product line|category|site|hub|unit|department|organi[sz]ation|channel|brand|store|segment|campus|lab|operation)s?'
-const wish = /\b(experience|ability|abilities|years|demonstrated|proven|comfort\w*|attention to|too often|knowledge of|understanding of|track record|salary|compensation|passion|familiar|degree|candidate|preferred|bonus|benefits|excited|mindset|someone who|willing|new business|equal opportunity|accommodation|you (are|have|bring|thrive|enjoy|love|want|get|can)|you['’](re|ve))\b/i
+const wish = /\b(experience|ability|abilities|years|demonstrated|proven|comfort\w*|attention to|too often|knowledge of|understanding of|track record|salary|compensation|passion|familiar|degree|candidate|preferred|bonus|benefits|excited|mindset|someone who|willing|new business|equal opportunity|accommodation|proficien\w*|resourceful|(their|your) own|generational|headquartered|new-business|new hires?|new products|(great|iconic|enduring|lasting|defining|leading|world-class) (company|business)|build(ing)? a company|you (are|have|bring|thrive|enjoy|love|want|get|can)|you['’](re|ve))\b/i
 const forOthers = /\b(customers?|clients?|prospects?|agencies|merchants|partners|users) /i
 const fresh = new RegExp([`\\b(is|are|we['’]re) (now |also |currently )?(building|launching|creating|establishing|opening|standing up|forming|entering|expanding) [^.]{0,60}\\b${thing}\\b`, `\\b(new(ly)?|brand[- ]new|newest)[- ](formed |created |established |launched )?([\\w-]+ ){0,2}${thing}\\b`, `\\b(our|the|company['’]s|their|as the|as a|a) (very )?first ([\\w-]+ ){0,4}(hire|leader|manager|head|director|office|store|factory|team|designer|engineer|counsel|recruiter|product)\\b`, `\\b(expand(ing|s)?|expansion|entry|enter(ing)?|launch(ing)?) (\\w+ )?(into|in|across) (new |the )?[A-Z]`, `\\b(build|stand(ing)? up|establish|launch|create)(ing)? [^.]{0,70}\\b(from (scratch|the ground up|zero)|ground[- ]up)`, `\\bfounding (member|team|hire|leader|PM)`].join('|'))
 const strong = /from (scratch|the ground up)|ground[- ]up|brand[- ]new|newest|newly|\bfirst\b|founding|\b(is|are|we['’]re) (now )?(building|launching|entering|opening|expanding)/i
@@ -11,7 +11,7 @@ const named = tools.map(t => new RegExp(`\\b${t}\\b`))
 export const mentions = text => named.flatMap((r, i) => r.test(text) ? [i] : [])
 
 export const plain = html => { let s = html || ''; for (let i = 0; i < 2; i++) s = s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&(#39|rsquo|lsquo|apos);/g, '’').replace(/&(ldquo|rdquo);/g, '"').replace(/&[mn]dash;/g, '-').replace(/&(nbsp|#160);/g, ' ').replace(/&amp;/g, '&'); return s.replace(/<\/(p|li|div|h\d|ul|ol)>|<br ?\/?>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/[ \t\u00a0]+/g, ' ') }
-export const lines = text => [...new Set(text.split(/\n+|(?<=[.!?])\s+(?=[A-Z])/).map(s => s.replace(/^[\s\-•·*]+/, '').trim()).filter(s => s.length > 45 && s.length < 330))]
+export const lines = text => [...new Set(text.split(/\n+|(?<=[.!?])\s+(?=[A-Z])/).map(s => s.replace(/^[\s\-•·*]+/, '').trim()).filter(s => s.length > 45 && s.length < 330 && !/:\s*$/.test(s)))]
 
 export function clues(all, common = () => false) {
   const own = all.filter(s => !common(s) && !wish.test(s)), out = []
