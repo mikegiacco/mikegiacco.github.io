@@ -2,8 +2,8 @@ const projects = [
   {
     id: 'call-prepper',
     name: 'Call Prepper',
-    about: 'Get ready for any sales call in a couple of minutes, whatever you sell. You get questions to ask, what a good answer sounds like, and how to handle the hard questions they’ll ask you.',
-    how: ['Pick who you’re meeting and what kind of call it is.', 'Add the company, what you sell and the problem you think they have.', 'Read your plan, then copy it into your notes or print it.'],
+    about: 'Turn your notes and product info into a sales deck. Every slide comes with what to land, how to say it and the questions to expect.',
+    how: ['Add your files: what you know about them, and what you know about you.', 'Say who’s in the room, where they stand and what they need to see.', 'Get the deck, practice the answers, then present it or download it for PowerPoint.'],
     app: 'call-prepper/',
     code: 'https://github.com/mikegiacco/mikegiacco.github.io/tree/main/call-prepper'
   },
