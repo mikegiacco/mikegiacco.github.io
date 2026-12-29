@@ -1,7 +1,7 @@
 import { personas, stances } from './people.js'
 import { facts, useful, build } from './deck.js'
 import { example } from './example.js'
-import { address, improve } from './ai.js'
+import { address, improve, saved, unlock } from './ai.js'
 import { read } from './read.js'
 import { esc, plain, slideHTML, powerpoint } from './slides.js'
 
@@ -23,6 +23,8 @@ const side = (key, title, text) => {
 }
 
 const views = {
+  lock: () => `<section class="hero"><div><h1>Call Prepper</h1><p>This one’s private. Enter the password to open it.</p>
+    <form id="lock"><input type="password" aria-label="Password" autocomplete="current-password" required><button class="go">Open</button></form><p class="note" role="alert">${esc(note)}</p></div></section>`,
   start: () => `<section class="hero"><div><h1>Call Prepper</h1><p>Give it your notes and product info. Tell it who’s in the room. You get a deck, what to land on each slide, and the questions to expect.</p>
     <button class="go" data-do="new">Build my deck</button><button data-do="example">See an example</button></div>
     <div class="fan" aria-hidden="true">${[3, 5, 0].map(i => slideHTML(deck.slides[i], deck)).join('')}</div></section>`,
@@ -59,7 +61,7 @@ const views = {
 function show(next = view, message = '') {
   const moved = next !== view
   view = next; note = message
-  $('nav').innerHTML = view === 'start' ? '' : [['materials', 'Materials'], ['room', 'The room'], ['deck', 'Deck']].map(([k, t]) => `<button data-do="${k === 'deck' ? 'build' : k}" ${k === (view === 'wait' ? 'deck' : view) ? 'aria-current="step"' : ''}>${t}</button>`).join('')
+  $('nav').innerHTML = /start|lock/.test(view) ? '' : [['materials', 'Materials'], ['room', 'The room'], ['deck', 'Deck']].map(([k, t]) => `<button data-do="${k === 'deck' ? 'build' : k}" ${k === (view === 'wait' ? 'deck' : view) ? 'aria-current="step"' : ''}>${t}</button>`).join('')
   main.className = view
   main.innerHTML = views[view]()
   if (moved) scrollTo(0, 0)
@@ -118,8 +120,13 @@ document.addEventListener('change', e => {
   if (set?.endsWith('persona')) { const g = state.groups[set.split('.')[1]]; g.name = personas[g.persona].name; g.needs = personas[g.persona].needs.map(n => [...n]) }
   if (/persona|size|stance/.test(set || '')) { show(); $(`[data-set="${set}"]${e.target.type === 'radio' ? ':checked' : ''}`).focus() }
 })
-document.addEventListener('submit', e => {
+document.addEventListener('submit', async e => {
   e.preventDefault()
+  if (e.target.id === 'lock') {
+    e.target.querySelector('button').textContent = 'Checking...'
+    const problem = await unlock(e.target.querySelector('input').value)
+    return show(problem ? 'lock' : 'start', problem)
+  }
   const v = e.target.querySelector('input').value.trim(), i = e.target.dataset.i
   if (v) { state.groups[i].needs.push([v]); show(); $(`form[data-i="${i}"] input`).focus() }
 })
@@ -141,4 +148,4 @@ for (const type of ['dragover', 'dragleave', 'drop']) document.addEventListener(
 })
 
 deck = build(example)
-show()
+show(address && !saved() ? 'lock' : 'start')
