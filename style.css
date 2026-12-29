@@ -1,3 +1,4 @@
+@view-transition{navigation:auto}
 :root{--green:#14492d;--pad:max(20px,calc(50vw - 600px))}
 *{box-sizing:border-box;margin:0}
 body{min-height:100vh;display:flex;flex-direction:column;background:#000;color:#000;font:18px/1.5 Figtree,-apple-system,sans-serif;color-scheme:light}

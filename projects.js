@@ -1,5 +1,4 @@
 const projects = [
-  { id: 'home', name: 'Home' },
   {
     id: 'call-prepper',
     name: 'Call Prepper',
