@@ -10,8 +10,8 @@ const projects = [
   {
     id: 'find-deals',
     name: 'Find Deals',
-    about: 'Companies post their problems as job ads. Say what you sell and see who’s hiring for the problem you solve, with the job posts to prove it.',
-    how: ['Say what you sell. It picks the needs you solve, and you can change them.', 'Open a company to see its likely need, the job posts behind it and who to call.', 'Edit the first email, save the companies you like and download the list.'],
+    about: 'Find a reason to call before anyone else does. Say what you sell and see which companies probably need it, and the clue that gave them away.',
+    how: ['Say what you sell. It can be anything, from a CRM to forklifts.', 'Get a short list of companies, with a theory about each one, the public clue behind it and what could make it wrong.', 'Spotted something yourself? Paste the job post and see what it tells you.'],
     app: 'find-deals/',
     code: 'https://github.com/mikegiacco/mikegiacco.github.io/tree/main/find-deals'
   }

@@ -1,3 +1,5 @@
+import { prompts } from '../find-deals/prompts.js'
+
 const site = 'https://mikegiacco.github.io'
 const headers = { 'Access-Control-Allow-Origin': site, 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Content-Type': 'application/json' }
 const rules = `You are a senior sales coach improving a draft sales deck. You get JSON with "deal", "materials" (side "them" is about the buyer, side "us" is about the seller) and "draft".
@@ -21,9 +23,14 @@ export default {
     const body = await request.text()
     if (request.method !== 'POST' || body.length > 80000) return new Response('{}', { status: 400, headers })
     if (body === '{}') return new Response('{}', { headers })
+    let system = rules
+    if (new URL(request.url).pathname === '/find-deals') {
+      try { system = Object.hasOwn(prompts, JSON.parse(body).job) && prompts[JSON.parse(body).job] } catch { system = '' }
+      if (!system) return new Response('{}', { status: 400, headers })
+    }
     try {
       const out = await env.AI.run('@cf/google/gemma-4-26b-a4b-it', {
-        messages: [{ role: 'system', content: rules }, { role: 'user', content: body }],
+        messages: [{ role: 'system', content: system }, { role: 'user', content: body }],
         max_completion_tokens: 9000, temperature: 0.4, chat_template_kwargs: { enable_thinking: false }
       })
       const text = out.response ?? out.choices[0].message.content
