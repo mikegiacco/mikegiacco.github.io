@@ -46,6 +46,8 @@ export const moments = {
   fix: { land: 'There’s a simple way out of the problem they just agreed they have.', say: 'Here’s how we’d fix what you just described. I’ll skip everything that doesn’t apply to you.',
     qa: [['Can it do something we haven’t seen here?', 'Ask when they’d need it. Then give a straight yes, no, or “here’s how others handle it.”', 'Saying “we’re working on it” without a date.', 'fix'],
       ['What makes you different?', 'Pick the one difference that matters for their problem and prove it.', 'Knocking a competitor.', 'proof']] },
+  map: { land: 'Every person can point to their part of this.', say: 'There’s something here for each of you. Tell me if I’ve got yours wrong.',
+    qa: [['What about the people who aren’t here?', 'Ask who they mean and what those people would want to know. Offer to talk to them before the next step.', 'Guessing what they’d say.', 'support']] },
   proof: { land: 'Someone like them has already done this and it worked.', say: 'You don’t have to take my word for it. Here’s what happened for a customer with the same problem.',
     qa: [['Were they really like us?', 'Say what matches and what doesn’t. Offer to put them in touch.', 'Stretching the comparison.', 'proof']] },
   plan: { land: 'The first step is small, and everyone can see what happens after it.', say: 'Here’s how it would go. The first step is the only one we need to agree on now.',

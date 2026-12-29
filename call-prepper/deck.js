@@ -26,7 +26,7 @@ export function facts({ name, text, side }) {
 }
 export const useful = f => Object.keys(topics).filter(k => k !== 'fix' && !(k === 'problem' && f.side === 'us')).map(k => [k, hits(f.text, k)]).filter(x => x[1]).sort((a, b) => b[1] - a[1])[0]?.[0]
 
-export function build({ company, offer, goal, files, groups }) {
+export function build({ company, offer, goal, shift, files, groups }) {
   const all = files.flatMap(facts), used = new Set(), gaps = []
   let turn = 0
   const them = company.trim() || 'your team'
@@ -54,7 +54,9 @@ export function build({ company, offer, goal, files, groups }) {
   if (cost) used.add(cost); else gaps.push('A number for what the problem costs them. Ask for hours, money or how often it happens.')
   const win = rank('proof', 'us').find(f => amount.test(f.text) && hits(f.text, 'proof') > 1) || rank('proof', 'us').find(f => amount.test(f.text))
   if (!win) gaps.push('A result from a real customer, with a number in it.')
-  const heard = take(3, 'problem', 'them')
+  const problems = rank('problem', 'them'), first = problems.filter((f, i) => problems.findIndex(x => x.who === f.who) === i)
+  const heard = [...new Set([...first, ...problems])].slice(0, 3)
+  heard.forEach(f => used.add(f))
   if (!heard.length && !cost) gaps.push('What they told you is wrong today. Add your call notes or their emails.')
   const steps = all.filter(f => f.side === 'us' && /^(weeks?|days?|months?|phase|step)\b/i.test(f.text)).slice(0, 4)
   steps.forEach(f => used.add(f))
@@ -71,23 +73,30 @@ export function build({ company, offer, goal, files, groups }) {
         again ? points.push({ label, ...point(again) }) : gaps.push(`For ${g.name}: nothing in your materials covers “${label[0].toLowerCase() + label.slice(1)}”.`)
       }
     }
-    return { kind: 'group', layout: 'points', title: `What this means for ${g.name.replace(/^The /, 'the ')}`, points, group: g.name,
+    return { kind: 'group', layout: 'cards', title: `What this means for *${g.name}*`, points: points.slice(0, 4), group: g.name,
       land: p.land, say: `This part is for ${g.name}. ${stances[g.stance][1]}`, qa: p.qa.map(answer(g)) }
   }).filter(s => s.points.length)
   const fix = take(3, 'fix', 'us')
+  const today = [cost, ...take(2, 'problem', 'them')].filter(Boolean)
+  const after = [...new Set([...rank('ease', 'us'), ...rank('growth', 'us'), ...rank('ease', 'us', '', false)])].slice(0, 2)
+  const price = cost && big(cost).number, speakers = [...new Set(all.map(f => f.who).filter(Boolean))].slice(0, 5)
+  const headline = win && win.text.split(/,| and | so | in (?=[a-z]+ (?:days|weeks|months|years))/)[0].replace(/\.$/, '').replace(big(win).number, '*$&*')
+  const change = shift.trim().replace(/^(.*\bto )(.+)$/i, '$1*$2*')
 
   const slides = [
-    { kind: 'cover', layout: 'cover', title: `A plan for ${them}`, points: [{ text: offer }], land: 'They know why they’re here and what you’ll ask for at the end.', say: 'Thanks for making the time. By the end, I’d like us to agree on one thing. I’ll tell you what it is now so it’s not a surprise.', qa: [] },
-    heard.length && slide('heard', 'quotes', 'What we heard from you', { points: heard.map(point) }),
-    cost && slide('cost', 'number', 'What it costs to leave it alone', { ...big(cost), qa: moments.cost.qa.map(answer(0, cost)) }),
-    fix.length && slide('fix', 'points', 'How we’d fix it', { points: fix.map(point) }),
+    { kind: 'cover', layout: 'cover', title: change || `A plan for *${them}*`, points: [{ text: offer }], land: 'They know what changes for them, before you’ve said a word about yourself.', say: 'This is the change I’d like to talk about today. By the end, I’d like us to agree on one thing, and I’ll tell you what it is now so it’s not a surprise.', qa: [] },
+    { kind: 'thanks', layout: 'thanks', title: company.trim() ? `Thank you, *${them}*` : 'Thank *you*', text: speakers.length ? 'You told us how things really work today.' : 'We know your time matters.', points: (speakers.length ? speakers : groups.map(g => g.name)).map(text => ({ text })), land: 'They feel listened to, and the people who helped you get the credit.', say: 'Thank the people who gave you their time, by name. Check they’re happy to be on this slide first.', qa: [] },
+    heard.length && slide('heard', 'cards', 'What you told us is *getting in the way*', { points: heard.map(point) }),
+    today.length && after.length && slide('cost', 'gap', 'Leaving it alone *already has a cost*', { number: price, points: today.map(point), after: after.map(point), ...(cost && { qa: moments.cost.qa.map(answer(0, cost)) }) }),
+    fix.length && slide('fix', 'list', 'How we *fix it*', { points: fix.map(point) }),
+    people.length > 1 && slide('map', 'ring', 'Something in it for *everyone in the room*', { points: people.map(p => ({ label: p.group, text: p.points[0].label })) }),
     ...people,
-    win && slide('proof', 'number', 'It’s worked for someone like you', big(win)),
-    steps.length && slide('plan', 'steps', 'What happens next', { points: steps.map(f => {
+    win && slide('proof', 'story', headline, { ...big(win), points: [win, ...rank('proof', 'us').filter(f => f !== win && amount.test(f.text) && useful(f) === 'proof').slice(0, 1)].map(point) }),
+    steps.length && slide('plan', 'steps', 'How we *get started*', { points: steps.map(f => {
       const [, label, rest] = f.text.match(/^([^:]{3,24}):\s*(.+)$/) || [, '', f.text]
       return { label, text: rest, file: f.file }
     }) }),
-    slide('ask', 'ask', 'What we’d like to agree today', { points: [{ text: goal.trim() || 'Agree on the first step and a date' }] })
+    slide('ask', 'ask', 'The next step', { points: [{ text: goal.trim() || 'Agree on the first step and a date' }] })
   ].filter(Boolean)
-  return { slides, gaps, name: them }
+  return { slides, gaps, name: them, groups: groups.map(g => g.name) }
 }

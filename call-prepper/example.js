@@ -1,5 +1,5 @@
 export const example = {
-  company: 'Riverside Supply', offer: 'Live delivery tracking from Trackline', goal: 'Start a 30-day trial with the north depot on March 2',
+  company: 'Riverside Supply', offer: 'Live delivery tracking from Trackline', shift: 'From chasing trucks to knowing where they are', goal: 'Start a 30-day trial with the north depot on March 2',
   files: [
     { side: 'them', name: 'Discovery call notes.txt', text: `Dana (Operations): Our dispatchers spend 25 hours a week chasing drivers to find out where late orders are.
 Dana (Operations): We still plan every route in a spreadsheet, and one wrong cell throws off the whole day.

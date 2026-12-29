@@ -2,11 +2,11 @@ import { personas, stances } from './people.js'
 import { facts, useful, build } from './deck.js'
 import { example } from './example.js'
 import { read } from './read.js'
-import { esc, slideHTML, powerpoint } from './slides.js'
+import { esc, plain, slideHTML, powerpoint } from './slides.js'
 
 const $ = s => document.querySelector(s), main = $('main')
 const group = (persona, name = personas[persona].name) => ({ name, persona, size: 1, stance: 'unsure', needs: personas[persona].needs.map(n => [...n]) })
-const blank = () => ({ company: '', offer: '', goal: '', files: [], groups: [group('finance'), group('user')] })
+const blank = () => ({ company: '', offer: '', shift: '', goal: '', files: [], groups: [group('finance'), group('user')] })
 let state = blank(), deck, at = 0, view = 'start', note = ''
 
 const names = { problem: 'Problem', proof: 'Proof', money: 'Price', safety: 'Safety', terms: 'Terms', fit: 'Fit', plan: 'Plan', ease: 'Easier', support: 'Support', growth: 'Growth' }
@@ -24,9 +24,9 @@ const side = (key, title, text) => {
 const views = {
   start: () => `<section class="hero"><div><h1>Call Prepper</h1><p>Give it your notes and product info. Tell it who’s in the room. You get a deck, what to land on each slide, and the questions to expect.</p>
     <button class="go" data-do="new">Build my deck</button><button data-do="example">See an example</button></div>
-    <div class="fan" aria-hidden="true">${[4, 2, 0].map(i => slideHTML(deck.slides[i], deck.name)).join('')}</div></section>`,
+    <div class="fan" aria-hidden="true">${[3, 5, 0].map(i => slideHTML(deck.slides[i], deck)).join('')}</div></section>`,
   materials: () => `<h1>What have you got?</h1><p class="lead">Your files are read right here in your browser. They aren’t uploaded anywhere.</p>
-    <div class="fields">${field('company', 'Who are you meeting?', 'Company name')}${field('offer', 'What are you selling?', 'Your product or service')}${field('goal', 'What do you want them to agree to?', 'A trial, a second meeting, a signature')}</div>
+    <div class="fields">${field('company', 'Who are you meeting?', 'Company name')}${field('offer', 'What are you selling?', 'Your product or service')}${field('shift', 'What changes for them, in one line?', 'From chasing trucks to knowing where they are')}${field('goal', 'What do you want them to agree to?', 'A trial, a second meeting, a signature')}</div>
     <div class="two">${side('them', 'About them', 'Call notes, emails, a job post, their annual report. This is where their problems come from.')}${side('us', 'About you', 'Product sheet, pricing, customer stories, a rollout plan. This is where your answers come from.')}</div>
     <p class="note" role="status">${esc(note)}</p><button class="go" data-do="room">Next: who’s in the room</button>`,
   room: () => `<h1>Who’s in the room?</h1><p class="lead">Add each group. They get their own slide and their own questions.</p>
@@ -44,9 +44,9 @@ const views = {
     <p class="note" role="status">${esc(note)}</p><button class="go" data-do="build">Build the deck</button>`,
   deck: () => { const s = deck.slides[at]
     return `<div class="bar"><h1>${esc(deck.name)}</h1><button data-do="present">Present</button><button class="go" data-do="pptx">Download PowerPoint</button></div><p class="note" role="status">${esc(note)}</p>
-    <div class="desk"><div><div id="stage">${slideHTML(s, deck.name, true)}</div>
+    <div class="desk"><div><div id="stage">${slideHTML(s, deck, true)}</div>
       <div class="move"><button data-do="prev" ${at ? '' : 'disabled'}>Back</button><span>${at + 1} of ${deck.slides.length}. Click any words on the slide to change them.</span><button data-do="next" ${at < deck.slides.length - 1 ? '' : 'disabled'}>Next</button></div>
-      <div class="strip">${deck.slides.map((x, i) => `<button data-do="slide" data-i="${i}" aria-label="Slide ${i + 1}: ${esc(x.title)}" ${i === at ? 'aria-current="true"' : ''}>${slideHTML(x, deck.name)}</button>`).join('')}</div></div>
+      <div class="strip">${deck.slides.map((x, i) => `<button data-do="slide" data-i="${i}" aria-label="Slide ${i + 1}: ${esc(plain(x.title))}" ${i === at ? 'aria-current="true"' : ''}>${slideHTML(x, deck)}</button>`).join('')}</div></div>
       <aside><h2>What to land</h2><p class="land">${esc(s.land)}</p><h2>How to say it</h2><p>${esc(s.say)}</p>
       ${s.qa.length ? '<h2>What they’ll ask</h2>' : ''}${s.qa.map(q => `<details><summary><small>${esc(q.who)}</small>${esc(q.q)}</summary><h3>How to answer</h3><p>${esc(q.a)}</p>
         <h3>Use this</h3>${q.proof ? `<p class="proof">${esc(q.proof)}<cite>${esc(q.file)}</cite></p>` : '<p>Nothing in your materials covers this. Find it before the meeting.</p>'}<h3>Avoid</h3><p>${esc(q.avoid)}</p></details>`).join('')}</aside></div>
@@ -97,7 +97,7 @@ const actions = {
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b) actions[b.dataset.do](b.dataset, b) })
 document.addEventListener('input', e => {
   const { set, edit } = e.target.dataset
-  if (edit) return change(deck.slides[at], edit, e.target.textContent)
+  if (edit) return change(deck.slides[at], edit, [...e.target.childNodes].map(n => n.nodeName === 'EM' && n.textContent ? `*${n.textContent}*` : n.textContent).join(''))
   if (!set) return
   change(state, set, e.target.type === 'number' ? +e.target.value || 1 : e.target.value)
 })
@@ -112,14 +112,14 @@ document.addEventListener('submit', e => {
   const v = e.target.querySelector('input').value.trim(), i = e.target.dataset.i
   if (v) { state.groups[i].needs.push([v]); show(); $(`form[data-i="${i}"] input`).focus() }
 })
-document.addEventListener('focusout', e => { if (e.target.dataset.edit) $('.strip [aria-current]').innerHTML = slideHTML(deck.slides[at], deck.name) })
+document.addEventListener('focusout', e => { if (e.target.dataset.edit) $('.strip [aria-current]').innerHTML = slideHTML(deck.slides[at], deck) })
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') document.activeElement.blur()
   if (view !== 'deck' || e.target.matches('input, textarea, [contenteditable]')) return
   const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
   if (!step) return
   if (!document.fullscreenElement) return turn(at + step)
-  at = Math.max(0, Math.min(deck.slides.length - 1, at + step)); $('#stage').innerHTML = slideHTML(deck.slides[at], deck.name)
+  at = Math.max(0, Math.min(deck.slides.length - 1, at + step)); $('#stage').innerHTML = slideHTML(deck.slides[at], deck)
 })
 document.addEventListener('fullscreenchange', () => { if (view === 'deck' && !document.fullscreenElement) show() })
 for (const type of ['dragover', 'dragleave', 'drop']) document.addEventListener(type, e => {
