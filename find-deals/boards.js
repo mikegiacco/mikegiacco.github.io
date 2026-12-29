@@ -10,6 +10,9 @@ export const boards = {
   lever: async id => (await get(`https://api.lever.co/v0/postings/${id}?mode=json`)).map(j => job(j.text, j.categories?.location, j.createdAt, j.hostedUrl, j.descriptionPlain + JSON.stringify(j.lists)))
 }
 
-const growth = /\b(rais|series [a-h]\b|fund|valu|acqui|buys|ipo|launch|expand|expan|open(s|ing) |hir(es|ing)|revenue|partner|layoff|lays off|cut(s|ting) )/i
-export const news = async name => (await get(`https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=50&restrictSearchableAttributes=title&query=${encodeURIComponent(`"${name}"`)}&numericFilters=created_at_i>${Math.floor(Date.now() / 1000) - 31536000}`)).hits
-  .filter(h => h.url && h.title.includes(name) && growth.test(h.title)).slice(0, 4).map(h => ({ title: h.title, date: h.created_at.slice(0, 10), url: h.url }))
+const did = "'?s? (to (acquire|buy|raise|open|expand|cut|lay off|go public)|raises|raised|hits|acquires|acquired|buys|expands|lays off|cuts|postpones|valued at|agrees to (buy|acquire))\\b", bought = '(acquires?|acquisition of|buys?|merges? with) '
+export const news = async name => {
+  const { hits } = await get(`https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=100&restrictSearchableAttributes=title&query=${encodeURIComponent(`"${name}"`)}&numericFilters=created_at_i>${Math.floor(Date.now() / 1000) - 31536000}`)
+  const n = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), about = new RegExp(`\\b${n}${did}|${bought}${n}(?![\\w-]| [A-Z])`, 'i')
+  return hits.filter((h, i) => h.url && about.test(h.title) && hits.findIndex(x => x.url === h.url) === i).slice(0, 3).map(h => ({ title: h.title, date: h.created_at.slice(0, 10), url: h.url }))
+}

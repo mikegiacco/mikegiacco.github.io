@@ -1,210 +1,208 @@
-export const companies = `greenhouse/stripe Stripe
-greenhouse/airbnb Airbnb
-greenhouse/databricks Databricks
-greenhouse/figma Figma
-greenhouse/cloudflare Cloudflare
-greenhouse/datadog Datadog
-greenhouse/mongodb MongoDB
-greenhouse/okta Okta
-greenhouse/twilio Twilio
-greenhouse/reddit Reddit
-greenhouse/pinterest Pinterest
-greenhouse/dropbox Dropbox
-greenhouse/lyft Lyft
-greenhouse/instacart Instacart
-greenhouse/doordashusa DoorDash
-greenhouse/coinbase Coinbase
-greenhouse/robinhood Robinhood
-greenhouse/affirm Affirm
-greenhouse/sofi SoFi
-greenhouse/brex Brex
-greenhouse/chime Chime
-greenhouse/toast Toast
-greenhouse/gusto Gusto
-greenhouse/samsara Samsara
-greenhouse/verkada Verkada
-greenhouse/flexport Flexport
-greenhouse/andurilindustries Anduril
-greenhouse/spacex SpaceX
-greenhouse/rocketlab Rocket Lab
-greenhouse/relativity Relativity Space
-greenhouse/waymo Waymo
-greenhouse/zoox Zoox
-greenhouse/nuro Nuro
-greenhouse/lucidmotors Lucid Motors
-greenhouse/peloton Peloton
-greenhouse/warbyparker Warby Parker
-greenhouse/allbirds Allbirds
-greenhouse/glossier Glossier
-greenhouse/everlane Everlane
-greenhouse/sweetgreen Sweetgreen
-greenhouse/oura Oura
-greenhouse/hims Hims & Hers
-greenhouse/oscar Oscar Health
-greenhouse/cityblockhealth Cityblock Health
-greenhouse/tempus Tempus
-greenhouse/natera Natera
-greenhouse/ginkgobioworks Ginkgo Bioworks
-greenhouse/recursionpharmaceuticals Recursion
-greenhouse/headway Headway
-greenhouse/springhealth66 Spring Health
-greenhouse/onemedical One Medical
-greenhouse/carbonhealth Carbon Health
-greenhouse/duolingo Duolingo
-greenhouse/coursera Coursera
-greenhouse/udemy Udemy
-greenhouse/khanacademy Khan Academy
-greenhouse/roku Roku
-greenhouse/vimeo Vimeo
-greenhouse/buzzfeed BuzzFeed
-greenhouse/voxmedia Vox Media
-greenhouse/axios Axios
-greenhouse/theathletic The Athletic
-greenhouse/epicgames Epic Games
-greenhouse/riotgames Riot Games
-greenhouse/roblox Roblox
-greenhouse/discord Discord
-greenhouse/twitch Twitch
-greenhouse/asana Asana
-greenhouse/gitlab GitLab
-greenhouse/elastic Elastic
-greenhouse/hubspotjobs HubSpot
-greenhouse/klaviyo Klaviyo
-greenhouse/braze Braze
-greenhouse/squarespace Squarespace
-greenhouse/wayfair Wayfair
-greenhouse/faire Faire
-greenhouse/stockx StockX
-greenhouse/opendoor Opendoor
-greenhouse/compass Compass
-greenhouse/industriousoffice Industrious
-greenhouse/sonder Sonder
-greenhouse/tripactions Navan
-greenhouse/formlabs Formlabs
-greenhouse/desktopmetal Desktop Metal
-greenhouse/vast Vast
-greenhouse/commonwealthfusionsystems Commonwealth Fusion Systems
-greenhouse/formenergy Form Energy
-greenhouse/redwoodmaterials Redwood Materials
-greenhouse/sunrun Sunrun
-greenhouse/arcadiacareers Arcadia
-greenhouse/scaleai Scale AI
-greenhouse/anthropic Anthropic
-greenhouse/xai xAI
-greenhouse/gleanwork Glean
-greenhouse/dataiku Dataiku
-greenhouse/fivetran Fivetran
-greenhouse/grammarly Grammarly
-greenhouse/calendly Calendly
-greenhouse/webflow Webflow
-greenhouse/intercom Intercom
-greenhouse/ziprecruiter ZipRecruiter
-greenhouse/oportun Oportun
-greenhouse/lendingclub LendingClub
-greenhouse/marqeta Marqeta
-greenhouse/betterment Betterment
-greenhouse/wealthfront Wealthfront
-greenhouse/carta Carta
-greenhouse/doximity Doximity
-greenhouse/zocdoc Zocdoc
-greenhouse/thumbtack Thumbtack
-greenhouse/taskrabbit Taskrabbit
-greenhouse/nextdoor Nextdoor
-greenhouse/yotpo Yotpo
-greenhouse/attentive Attentive
-greenhouse/bark Bark
-greenhouse/chewy Chewy
-greenhouse/hellofresh HelloFresh
-greenhouse/impossiblefoods Impossible Foods
-greenhouse/daily Daily Harvest
-greenhouse/veho Veho
-greenhouse/shipbob ShipBob
-greenhouse/locusrobotics Locus Robotics
-greenhouse/bombas Bombas
-greenhouse/equipmentshare EquipmentShare
-greenhouse/skims SKIMS
-greenhouse/thrivemarket Thrive Market
-ashby/openai OpenAI
-ashby/ramp Ramp
-ashby/notion Notion
-ashby/linear Linear
-ashby/vanta Vanta
-ashby/deel Deel
-ashby/plaid Plaid
-ashby/cohere Cohere
-ashby/perplexity Perplexity
-ashby/elevenlabs ElevenLabs
-ashby/harvey Harvey
-ashby/sierra Sierra
-ashby/cursor Cursor
-ashby/replit Replit
-ashby/supabase Supabase
-ashby/snowflake Snowflake
-ashby/confluent Confluent
-ashby/zapier Zapier
-ashby/lemonade Lemonade
-ashby/whatnot Whatnot
-ashby/benchling Benchling
-ashby/eightsleep Eight Sleep
-ashby/quora Quora
-ashby/docker Docker
-ashby/1password 1Password
-ashby/sentry Sentry
-ashby/posthog PostHog
-ashby/mercury Mercury
-ashby/modern-treasury Modern Treasury
+export const companies = `ashby/1password 1Password
+greenhouse/a24 A24
 ashby/abridge Abridge
-ashby/ambiencehealthcare Ambience Healthcare
-ashby/openevidence OpenEvidence
-ashby/function-health Function Health
-ashby/skydio Skydio
-ashby/saronic Saronic
-ashby/crusoe Crusoe
-ashby/lambda Lambda
-ashby/baseten Baseten
-ashby/decagon Decagon
-ashby/clay Clay
-ashby/attio Attio
+greenhouse/affirm Affirm
+greenhouse/agilityrobotics Agility Robotics
+greenhouse/airbnb Airbnb
 ashby/airwallex Airwallex
-ashby/kraken.com Kraken
 ashby/alchemy Alchemy
-ashby/rula Rula
-ashby/maven-clinic Maven Clinic
-ashby/duck-duck-go DuckDuckGo
-ashby/buildkite Buildkite
-ashby/multiverse Multiverse
-ashby/trainline Trainline
-lever/spotify Spotify
-lever/palantir Palantir
-lever/veeva Veeva
-lever/zoox Zoox
-lever/mistral Mistral AI
-lever/shieldai Shield AI
-lever/whoop WHOOP
-lever/ro Ro
-lever/octoenergy Octopus Energy
-lever/neon Neon
-lever/farfetch Farfetch
-lever/matchgroup Match Group
-lever/binance Binance
-lever/crypto Crypto.com
-lever/gopuff Gopuff
-lever/aircall Aircall
-lever/pipedrive Pipedrive
-lever/contentsquare Contentsquare
-lever/qonto Qonto
-lever/swile Swile
-lever/jobandtalent Job&Talent
-lever/kinsta Kinsta
-lever/outreach Outreach
-lever/highspot Highspot
-lever/zuora Zuora
-lever/welocalize Welocalize
+lever/aledade Aledade
+greenhouse/aloyoga Alo Yoga
+ashby/ambiencehealthcare Ambience Healthcare
+greenhouse/andurilindustries Anduril
+greenhouse/anthropic Anthropic
+greenhouse/apptronik Apptronik
+greenhouse/archer56 Archer Aviation
+greenhouse/asana Asana
+greenhouse/astranis Astranis
+greenhouse/attentive Attentive
+ashby/attio Attio
+greenhouse/axios Axios
+ashby/base-power Base Power
+ashby/baseten Baseten
+ashby/benchling Benchling
+greenhouse/betterment Betterment
 lever/blablacar BlaBlaCar
-lever/brilliant Brilliant Earth
-lever/levelai Level AI
-lever/plus Plus
-lever/fieldwire Fieldwire
+greenhouse/bombas Bombas
+greenhouse/braze Braze
+greenhouse/brex Brex
+greenhouse/buzzfeed BuzzFeed
+greenhouse/calendly Calendly
+greenhouse/carta Carta
+greenhouse/chargepoint ChargePoint
+greenhouse/checkr Checkr
+greenhouse/chime Chime
+lever/ciandt CI&T
+greenhouse/cloudflare Cloudflare
+greenhouse/cloverhealth Clover Health
+ashby/cohere Cohere
+greenhouse/coinbase Coinbase
+ashby/commure Commure
+lever/contentsquare Contentsquare
+ashby/crusoe Crusoe
+lever/crypto Crypto.com
+lever/cscgeneration-2 CSC Generation
+greenhouse/databricks Databricks
+greenhouse/datadog Datadog
+greenhouse/dataiku Dataiku
+ashby/decagon Decagon
+ashby/deliveroo Deliveroo
+greenhouse/discord Discord
+ashby/docker Docker
+greenhouse/doordashusa DoorDash
+greenhouse/doximity Doximity
+greenhouse/dropbox Dropbox
+ashby/duck-duck-go DuckDuckGo
+lever/dnb Dun & Bradstreet
+greenhouse/duolingo Duolingo
+ashby/eightsleep Eight Sleep
+greenhouse/elastic Elastic
+ashby/elevenlabs ElevenLabs
+lever/entrata Entrata
+greenhouse/epicgames Epic Games
+greenhouse/ethoslife Ethos Life
+greenhouse/everlane Everlane
+lever/everlywell Everlywell
+lever/extremenetworks Extreme Networks
+greenhouse/faire Faire
+lever/farfetch Farfetch
+greenhouse/figma Figma
+greenhouse/figureai Figure AI
+greenhouse/intercom Fin
+greenhouse/fivetran Fivetran
+greenhouse/flexport Flexport
+greenhouse/formlabs Formlabs
+ashby/function-health Function Health
+greenhouse/ginkgobioworks Ginkgo Bioworks
+greenhouse/gitlab GitLab
+greenhouse/gleanwork Glean
+greenhouse/glossier Glossier
+lever/gopuff Gopuff
+greenhouse/gusto Gusto
+greenhouse/gymshark Gymshark
+ashby/hadrian-automation Hadrian
+greenhouse/harrys Harry's
+ashby/harvey Harvey
+ashby/headway Headway
+greenhouse/hellofresh HelloFresh
+lever/hermeus Hermeus
+ashby/hims-and-hers Hims & Hers
+lever/houzz Houzz
+greenhouse/hubspotjobs HubSpot
+greenhouse/instacart Instacart
+lever/jobandtalent Job&Talent
+greenhouse/justworks Justworks
+greenhouse/kairospower Kairos Power
+greenhouse/khanacademy Khan Academy
+lever/kinsta Kinsta
+greenhouse/klaviyo Klaviyo
+greenhouse/koboldmetals KoBold Metals
+lever/kpmgnz KPMG New Zealand
+ashby/kraken.com Kraken
+ashby/lambda Lambda
+greenhouse/lattice Lattice
+ashby/lemonade Lemonade
+ashby/linear Linear
+greenhouse/locusrobotics Locus Robotics
+ashby/lovable Lovable
+greenhouse/lucidmotors Lucid Motors
+greenhouse/lyft Lyft
+lever/lyrahealth Lyra Health
+lever/matchgroup Match Group
+ashby/maven-clinic Maven Clinic
+greenhouse/misfitsmarket Misfits Market
+greenhouse/mongodb MongoDB
+greenhouse/gomotive Motive
+greenhouse/mozilla Mozilla
+ashby/multiverse Multiverse
+greenhouse/natera Natera
+greenhouse/tripactions Navan
+greenhouse/newrelic New Relic
+greenhouse/nextdoor Nextdoor
 lever/nium Nium
-lever/ledger Ledger
-lever/trendyol Trendyol`.split('\n').map(l => { const [board, ...name] = l.split(' '); return { board, name: name.join(' ') } })
+ashby/notion Notion
+greenhouse/nuro Nuro
+lever/octoenergy Octopus Energy
+greenhouse/okta Okta
+greenhouse/omadahealth Omada Health
+greenhouse/onemedical One Medical
+ashby/openai OpenAI
+greenhouse/oportun Oportun
+greenhouse/oscar Oscar Health
+greenhouse/oura Oura
+lever/outreach Outreach
+greenhouse/pagerduty PagerDuty
+lever/palantir Palantir
+ashby/patreon Patreon
+greenhouse/peloton Peloton
+ashby/perplexity Perplexity
+greenhouse/pinterest Pinterest
+ashby/plaid Plaid
+lever/pointclickcare PointClickCare
+ashby/posthog PostHog
+greenhouse/project44 project44
+greenhouse/propublica ProPublica
+ashby/qonto Qonto
+ashby/quora Quora
+ashby/radiant Radiant
+ashby/ramp Ramp
+greenhouse/recursionpharmaceuticals Recursion
+greenhouse/reddit Reddit
+greenhouse/redwoodmaterials Redwood Materials
+greenhouse/relativity Relativity Space
+ashby/replit Replit
+lever/restaurant365 Restaurant365
+greenhouse/riotgames Riot Games
+lever/ro Ro
+greenhouse/robinhood Robinhood
+greenhouse/roblox Roblox
+greenhouse/rocketlab Rocket Lab
+greenhouse/roku Roku
+lever/rover Rover
+greenhouse/ruggable Ruggable
+ashby/rula Rula
+greenhouse/samsara Samsara
+ashby/saronic Saronic
+greenhouse/scaleai Scale AI
+greenhouse/seatgeek SeatGeek
+ashby/sentry Sentry
+ashby/sierra Sierra
+ashby/skydio Skydio
+ashby/snowflake Snowflake
+greenhouse/sofi SoFi
+greenhouse/spacex SpaceX
+greenhouse/squarespace Squarespace
+greenhouse/stockx StockX
+greenhouse/stripe Stripe
+ashby/substack Substack
+ashby/suno Suno
+ashby/supabase Supabase
+greenhouse/sweetgreen Sweetgreen
+lever/swile Swile
+ashby/synthesia Synthesia
+greenhouse/talkspace Talkspace
+greenhouse/taskrabbit Taskrabbit
+ashby/tennr Tennr
+greenhouse/thrivemarket Thrive Market
+greenhouse/toast Toast
+lever/tri Toyota Research Institute
+ashby/trainline Trainline
+lever/trendyol Trendyol
+greenhouse/tripadvisor Tripadvisor
+greenhouse/twilio Twilio
+greenhouse/twitch Twitch
+ashby/vanta Vanta
+greenhouse/vardaspace Varda Space
+greenhouse/vast Vast
+lever/veeva Veeva
+greenhouse/verkada Verkada
+greenhouse/voxmedia Vox Media
+greenhouse/waymo Waymo
+ashby/wayve Wayve
+ashby/whoop WHOOP
+greenhouse/yotpo Yotpo
+ashby/zip Zip
+greenhouse/flyzipline Zipline
+greenhouse/ziprecruiter ZipRecruiter
+greenhouse/zocdoc Zocdoc
+lever/zoox Zoox`.split('\n').map(l => { const [board, ...name] = l.split(' '); return { board, name: name.join(' ') } })

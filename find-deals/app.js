@@ -6,6 +6,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`)
 const web = u => /^https?:/.test(u) ? esc(u) : '#'
 const day = (d, year) => new Date(d + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...year && { year: 'numeric' } })
 const many = (n, one, more = one + 's') => `${n.toLocaleString()} ${n === 1 ? one : more}`
+const topics = [['layoffs', /lay(s|ing)? ?off|layoffs|cuts? .*(staff|jobs|headcount|workforce|%)/i], ['new funding', /rais(es|ed)|series [a-h]\b|valu/i], ['a buyout', /acqui|buy/i], ['growth', /expand|ipo|public|open/i]]
+const topic = c => topics.find(([, r]) => r.test(c.news?.[0]?.title))?.[0]
 const store = { get: () => { try { return JSON.parse(localStorage.deals || '[]') } catch { return [] } }, set: v => { try { localStorage.deals = JSON.stringify(v) } catch {} } }
 const state = { text: '', picked: new Set(), tools: [], place: '', view: 'start', open: null, saved: new Set(store.get()), note: '' }
 let companies = [], updated, shown = []
@@ -29,7 +31,7 @@ function rank() {
     const named = j => state.tools.some(t => j.tools.includes(t))
     const hits = jobs.filter(j => state.picked.has(j.need) || named(j)).sort((a, b) => named(b) - named(a) || b.date.localeCompare(a.date))
     const weight = hits.reduce((n, j) => n + (j.fresh ? 1 : .25) * (named(j) ? 2 : 1), 0)
-    return { c, jobs, hits, fresh: hits.filter(j => j.fresh).length, score: weight * Math.sqrt(hits.length / (jobs.length || 1)) }
+    return { c, jobs, hits, fresh: hits.filter(j => j.fresh).length, score: weight * hits.length / (jobs.length || 1) }
   }).filter(r => r.hits.length && (state.view !== 'saved' || state.saved.has(r.c.board))).sort((a, b) => b.score - a.score)
 }
 
@@ -39,7 +41,7 @@ const pitch = ({ c, hits }) => {
 }
 const email = r => { const p = pitch(r); return `Hi [first name],
 
-I saw ${r.c.name} is hiring a ${p.job.title}${p.count > 1 ? `, one of ${p.count} similar roles posted since ${day(p.count > 1 ? r.hits.filter(j => j.need === p.k).at(-1)?.date || p.job.date : p.job.date)}` : ''}. When I see that, it often means there’s more work than the team can cover right now.
+I saw ${r.c.name} is hiring ${/^[aeiou]/i.test(p.job.title) ? 'an' : 'a'} ${p.job.title}${p.count > 1 ? `, one of ${p.count} similar roles posted since ${day(p.count > 1 ? r.hits.filter(j => j.need === p.k).at(-1)?.date || p.job.date : p.job.date)}` : ''}. When I see that, it often means there’s more work than the team can cover right now.
 
 ${p.ask}
 
@@ -54,17 +56,17 @@ const detail = r => {
   const { c, jobs, hits } = r, p = pitch(r), all = tally(jobs), top = all[0]?.[1] || 1, fresh = jobs.filter(j => j.fresh).length
   const past = Object.entries(c.history || {}).sort(), [d0, n0] = past.find(([d]) => age(d) <= 90) || [], move = c.open - n0
   const used = tools.map((t, i) => [t, jobs.filter(j => j.tools.includes(i))]).filter(x => x[1].length).sort((a, b) => b[1].length - a[1].length).slice(0, 8)
-  return `<aside aria-label="${esc(c.name)}"><div class="top"><h2 tabindex="-1">${esc(c.name)}</h2><button data-do="save" data-b="${esc(c.board)}" aria-pressed="${state.saved.has(c.board)}">${state.saved.has(c.board) ? 'Saved' : 'Save'}</button></div>
-    <div class="facts"><p><b>${c.open.toLocaleString()}</b>open jobs</p><p><b>${fresh}</b>posted in the last 30 days</p><p><b>${hits.length}</b>fit what you sell</p></div>
+  return `<aside aria-label="${esc(c.name)}"><button class="back" data-do="back">Back to the list</button><div class="top"><h2 tabindex="-1">${esc(c.name)}</h2><button data-do="save" data-b="${esc(c.board)}" aria-pressed="${state.saved.has(c.board)}">${state.saved.has(c.board) ? 'Saved' : 'Save'}</button></div>
+    <div class="facts"><p><b>${c.open.toLocaleString()}</b>open jobs</p><p><b>${fresh.toLocaleString()}</b>posted in the last 30 days</p><p><b>${hits.length.toLocaleString()}</b>fit what you sell</p></div>
     ${age(d0) >= 14 ? `<p>${move ? `${move > 0 ? 'Up' : 'Down'} ${many(Math.abs(move), 'open job')}` : 'No change'} since ${day(d0)}.</p>` : ''}
     <section class="guess"><small>Our guess at the need</small><h3>${p.name}</h3><p>${p.guess}</p>${p.tool != null ? `<p>Their job posts mention ${tools[p.tool]}.</p>` : ''}<h4>Who to call</h4><p>${p.who}</p><h4>Ask this first</h4><p class="ask">${p.ask}</p></section>
     <h3>The proof</h3><ul class="proof">${hits.slice(0, 6).map(j => `<li><a href="${web(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a><span>${esc(j.place)}${j.place ? '. ' : ''}Posted ${day(j.date, 1)}</span></li>`).join('')}</ul>${hits.length > 6 ? `<p class="dim">And ${hits.length - 6} more.</p>` : ''}
+    ${c.news?.length ? `<h3>In the news</h3><ul class="proof">${c.news.map(n => `<li><a href="${web(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a><span>${esc(new URL(n.url).hostname.replace('www.', ''))}. Shared ${day(n.date, 1)}</span></li>`).join('')}</ul>` : ''}
     <h3>What they’re hiring for</h3><div class="mix">${all.slice(0, 7).map(([k, n]) => `<div class="${state.picked.has(k) ? 'on' : ''}"><span>${needs[k].name}</span><i style="width:${n / top * 100}%"></i><b>${n}</b></div>`).join('')}</div>
     <h3>When they posted</h3>${bars(jobs, 'Open jobs by week posted, last 12 weeks')}<p class="dim">Last 12 weeks, by week. Only jobs that are still open.</p>
     ${used.length ? `<h3>Tools their job posts mention</h3><p class="tags">${used.map(([t, js]) => `<a href="${web(js[0].url)}" target="_blank" rel="noopener">${t} <b>${js.length}</b></a>`).join('')}</p>` : ''}
-    ${c.news?.length ? `<h3>In the news</h3><ul class="proof">${c.news.map(n => `<li><a href="${web(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a><span>${esc(new URL(n.url).hostname.replace('www.', ''))}. Shared ${day(n.date, 1)}</span></li>`).join('')}</ul>` : ''}
     <h3>First email</h3><textarea aria-label="First email">${esc(email(r))}</textarea><button data-do="copy">Copy email</button>
-    <p class="dim">Jobs come from ${esc(c.name)}’s own public job board, checked ${day(c.checked, 1)}. The need is a guess from the job titles, so check it on the call.</p></aside>`
+    <p class="dim">Jobs come from ${esc(c.name)}’s own public job board, checked ${day(c.checked, 1)}. The need is a guess from the job titles, so check it on the call. Matches only count jobs posted in the last four months.</p></aside>`
 }
 
 const views = {
@@ -76,7 +78,7 @@ const views = {
     return `${ask()}<div class="needs" role="group" aria-label="Needs you can solve">${Object.entries(needs).sort(([a], [b]) => state.picked.has(b) - state.picked.has(a)).map(([k, n]) => `<button data-do="need" data-k="${k}" aria-pressed="${state.picked.has(k)}">${n.name}</button>`).join('')}</div>
       <div class="tools"><p role="status">${state.note || (shown.length ? `${many(shown.length, 'company', 'companies')} with a likely need` : state.picked.size ? 'No matches. Try another place or pick another need.' : 'I couldn’t match that to a need. Pick the ones you solve above.')}</p>
       <form id="place"><input aria-label="Place" placeholder="City, state or remote" value="${esc(state.place)}"><button>Filter</button></form><form id="lookup"><input aria-label="Add a company" placeholder="Company or job board link"><button>Add a company</button></form></div>
-      <div class="desk"><ol>${shown.slice(0, 60).map(x => { const p = pitch(x); return `<li><button data-do="open" data-b="${esc(x.c.board)}" ${r && x.c === r.c ? 'aria-current="true"' : ''}><span><b>${esc(x.c.name)}</b><em>${p.name}</em><small>${x.fresh ? `${many(x.fresh, 'matching job')} in the last 30 days` : `${many(x.hits.length, 'matching job')}, none in the last 30 days`}</small></span>${bars(x.hits, 'Matching jobs by week posted')}</button></li>` }).join('')}</ol>${detail(r)}</div>
+      <div class="desk"><ol>${shown.slice(0, 60).map(x => { const p = pitch(x); return `<li><button data-do="open" data-b="${esc(x.c.board)}" ${r && x.c === r.c ? 'aria-current="true"' : ''}><span><b>${esc(x.c.name)}</b><em>${p.name}</em><small>${x.fresh ? `${many(x.fresh, 'matching job')} in the last 30 days` : `${many(x.hits.length, 'matching job')}, none in the last 30 days`}${topic(x.c) ? `<br>In the news: ${topic(x.c)}` : ''}</small></span>${bars(x.hits, 'Matching jobs by week posted')}</button></li>` }).join('')}</ol>${detail(r)}</div>
       ${shown.length ? `<p class="dim">Ranked by how many matching jobs are new, and how much of their hiring that is. ${shown.length > 60 ? 'Showing the top 60. ' : ''}</p><button data-do="csv">Download the list</button>` : ''}` },
   saved: () => views.list()
 }
@@ -94,6 +96,7 @@ const actions = {
   go: d => show(d.v),
   need(d) { if (d.only) { state.text = ''; state.tools = []; state.picked = new Set([d.k]) } else if (!state.picked.delete(d.k)) state.picked.add(d.k); show(state.view === 'start' ? 'list' : state.view); if (!d.only) $(`.needs [data-k="${d.k}"]`).focus() },
   open(d) { state.open = d.b; show(); if (innerWidth <= 960) $('aside').scrollIntoView(); $('aside h2').focus({ preventScroll: true }) },
+  back: () => { const b = $('.desk [aria-current]'); b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true }) },
   save(d) { if (!state.saved.delete(d.b)) state.saved.add(d.b); store.set([...state.saved]); state.open = d.b; show(); $('[data-do="save"]')?.focus() },
   copy: (d, el) => navigator.clipboard.writeText($('textarea').value).then(() => el.textContent = 'Copied', () => $('textarea').select()),
   csv() {

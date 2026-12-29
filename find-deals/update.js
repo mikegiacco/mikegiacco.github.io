@@ -8,7 +8,7 @@ const before = Object.fromEntries((old?.companies || []).map(c => [c.board, c]))
 const today = new Date().toISOString().slice(0, 10), since = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10)
 const results = [], queue = [...companies]
 
-await Promise.all([...Array(4)].map(async () => {
+await Promise.all([...Array(16)].map(async () => {
   for (let c; c = queue.shift();) {
     const [site, id] = c.board.split('/'), was = before[c.board]
     try {
