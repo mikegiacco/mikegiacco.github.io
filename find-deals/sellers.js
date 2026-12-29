@@ -51,7 +51,7 @@ export function read(c, p, now) {
   const cuts = c.news?.find(n => /lay(s|ing)? ?off|layoffs|cuts? .*(staff|jobs|headcount|workforce|%)/i.test(n.title))
   if (cuts) add('cuts', -1, `Go carefully, they also cut jobs this year: ${cuts.title}.`)
   const main = found.filter(f => /gap|team|new|change/.test(f.kind)).sort((a, b) => lift(b) - lift(a))[0] || found.find(f => /load|surge|early/.test(f.kind))
-  return { c, found, main, score: found.reduce((n, f) => n + f.weight, 0) + (main?.job ? (p.needs.includes(main.job.need) ? 1 : 0) - (says(main.job, `${main.quote || ''} ${main.job.title}`) ? 0 : 4) : 0) + (/new|change/.test(main?.kind) && .5) }
+  return { c, found, main, score: found.reduce((n, f) => n + f.weight, 0) + (main?.job ? (p.needs.includes(main.job.need) ? 1 : 0) - (!/new|change/.test(main.kind) || says(main.job, `${main.quote || ''} ${main.job.title}`) ? 0 : 4) : 0) + (/new|change/.test(main?.kind) && .5) }
 }
 
 const does = { build: 'building', launch: 'launching', open: 'opening', enter: 'moving into', expand: 'expanding', establish: 'setting up', create: 'creating', 'stand up': 'setting up', form: 'forming', grow: 'growing', scale: 'scaling', rebuild: 'rebuilding' }
@@ -71,7 +71,7 @@ const short = t => { const [a, ...b] = t.replace(/\(.*?\)|\[.*?\]/g, '').split(/
 const an = s => (/^[aeiou]/i.test(s) ? 'an ' : 'a ') + s
 const heads = {
   gap: r => `is missing ${an(short(r.main.job.title))}`, team: (r, p) => `has ${r.main.text.match(/\d+/)[0]} ${p.words.map(w => r.main.job.title.match(w)?.[0]).find(Boolean) || needs[r.main.job.need]?.team || ''} jobs to fill`, new: r => `is setting up something new in ${needs[r.main.job.need]?.team || 'its business'}`, change: r => `is changing how its ${needs[r.main.job.need]?.team || 'own'} work gets done`,
-  early: r => `is small and looking for ${an(short(r.main.job.title))}`, surge: r => `is adding ${r.main.text.match(/\d+/)[0]} ${needs[r.main.job.need]?.team || ''} people at once`, load: r => `has ${r.main.text.match(/\d+/)[0]} jobs it can’t fill`
+  early: r => `is small and looking for ${an(short(r.main.job.title))}`, surge: r => `is adding ${r.main.text.match(/\d+/)[0]} ${needs[r.main.job.need]?.team || ''} people at once`, load: r => `has ${r.main.text.match(/\d+/)[0]} jobs that have sat open for two months`
 }
 const plays = {
   gap: ['The work is already there, or they wouldn’t be paying for someone to do it.', 'Offer to cover the work now, then hand it over when the hire starts.', 'What’s piling up while this seat is open?', 'They could just be replacing someone, with no extra work behind it.'],
@@ -91,7 +91,7 @@ export function theory(r, p) {
 export const prepare = c => ({ ...c, size: c.size === 's' && c.open > 60 ? 'm' : c.size, jobs: c.jobs.map(([title, place, date, url, clues, boss, t]) => ({ title, place, date, url, clues, boss, tools: t.map(i => tools[i]), need: classify(title) })) })
 export function find(companies, p, size, now) {
   const own = p.stack?.tools || p.around
-  return companies.filter(c => (size === 'any' || c.size === size) && !own.includes(c.name)).map(c => read(c, p, now)).filter(r => r.main && r.score >= 5).sort((a, b) => b.score - a.score)
+  return companies.filter(c => (size === 'any' || c.size === size) && !own.includes(c.name)).map(c => read(c, p, now)).filter(r => r.main && r.score >= 4.8).sort((a, b) => b.score - a.score)
 }
 
 export function spotted(c, p, now) {
