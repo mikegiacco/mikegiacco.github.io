@@ -2,7 +2,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1
 label{font-weight:600}
 input,select{display:block;width:100%;height:56px;margin-top:8px;padding:0 16px;border:2px solid #000;border-radius:14px;background:#fff;color:#000;font:inherit;font-weight:400}
 button{border:0;font:inherit;font-weight:600;cursor:pointer}
-form .button{justify-self:start;margin:0;background:#000}form .button:hover{background:#3a3a3a}
+form .button{place-self:end start;margin:0;background:#000}form .button:hover{background:#3a3a3a}
 h3{font-size:24px;line-height:1.25;letter-spacing:-.01em}
 h4{margin-bottom:4px;color:var(--green);font-size:16px}
 h4~h4{margin-top:20px}

@@ -13,12 +13,13 @@
 <nav><a href="../#call-prepper">Back to projects</a></nav>
 <main>
 <h1>Call Prepper</h1>
-<p>Fill this in and your plan updates as you go. It starts with a made-up example.</p>
+<p>Fill this in and your plan updates as you go. It works for any product or service. The example is made up.</p>
 <form>
 <label>Who are you meeting?<select name="buyer"></select></label>
 <label>What kind of call?<select name="call"></select></label>
-<label>Company<input name="company" value="Northlight Studios"></label>
-<label>Problem you think they have<input name="problem" value="slow content approvals"></label>
+<label>Company<input name="company" value="Riverside Supply"></label>
+<label>What you sell<input name="offer" value="our delivery tracking service"></label>
+<label>Problem you think they have<input name="problem" value="late deliveries"></label>
 <button class="button" type="button" id="clear">Clear the example</button>
 </form>
 <section></section>
@@ -26,14 +27,14 @@
 </main>
 <script src="prep.js"></script>
 <script>
-const $ = s => document.querySelector(s), form = $('form'), { buyer, call, company, problem } = form.elements
+const $ = s => document.querySelector(s), form = $('form'), { buyer, call, company, offer, problem } = form.elements
 const options = o => Object.keys(o).map(k => `<option>${k}</option>`).join('')
 const safe = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`)
 const rows = (list, a, b) => list.map(([q, x, y]) => `<article><h3>${q}</h3><div><h4>${a}</h4><p>${x}</p><h4>${b}</h4><p>${y}</p></div></article>`).join('')
 function show() {
   const b = buyers[buyer.value], c = calls[call.value]
-  const words = { title: company.value.trim() || 'Your plan', company: company.value.trim() || 'your team', problem: problem.value.trim() || 'this problem' }
-  $('section').innerHTML = `<h2>{title}: ${call.value.toLowerCase()} with a ${buyer.value.replace(/^[HMS]/, l => l.toLowerCase())}</h2>
+  const words = { title: company.value.trim() || 'Your plan', company: company.value.trim() || 'your team', offer: offer.value.trim() || 'what we offer', problem: problem.value.trim() || 'this problem' }
+  $('section').innerHTML = `<h2>{title}: ${call.value.toLowerCase()} with a ${buyer.value.replace(/^[A-Z](?=[a-z])/, l => l.toLowerCase())}</h2>
     <div class="card"><h4>Your goal</h4><p>${c.goal}</p><h4>What they care about</h4><p>${b.cares}</p><h4>How to open</h4><p>${c.open}</p></div>
     <h2>What to ask them</h2>${rows([...c.ask, ...b.ask], 'A good answer sounds like', 'If they’re vague, ask')}
     <h2>What they’ll ask you</h2>${rows([...b.tough, c.tough], 'How to answer', 'Avoid')}
@@ -44,7 +45,7 @@ buyer.innerHTML = options(buyers)
 call.innerHTML = options(calls)
 form.oninput = show
 form.onsubmit = e => e.preventDefault()
-$('#clear').onclick = () => { company.value = problem.value = ''; show(); company.focus() }
+$('#clear').onclick = () => { company.value = offer.value = problem.value = ''; show(); company.focus() }
 $('#print').onclick = () => print()
 $('#copy').onclick = async e => {
   const b = e.target
