@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Call Prepper | Mike Giacco</title>
+<meta name="description" content="Get ready for a sales call: what to ask, what a good answer sounds like and how to handle the hard questions.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><a href="../#call-prepper">Back to projects</a></nav>
+<main>
+<h1>Call Prepper</h1>
+<p>Fill this in and your plan updates as you go. It starts with a made-up example.</p>
+<form>
+<label>Who are you meeting?<select name="buyer"></select></label>
+<label>What kind of call?<select name="call"></select></label>
+<label>Company<input name="company" value="Northlight Studios"></label>
+<label>Problem you think they have<input name="problem" value="slow content approvals"></label>
+<button class="button" type="button" id="clear">Clear the example</button>
+</form>
+<section></section>
+<button class="button" id="copy">Copy the plan</button><button class="button" id="print">Print or save as PDF</button>
+</main>
+<script src="prep.js"></script>
+<script>
+const $ = s => document.querySelector(s), form = $('form'), { buyer, call, company, problem } = form.elements
+const options = o => Object.keys(o).map(k => `<option>${k}</option>`).join('')
+const safe = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`)
+const rows = (list, a, b) => list.map(([q, x, y]) => `<article><h3>${q}</h3><div><h4>${a}</h4><p>${x}</p><h4>${b}</h4><p>${y}</p></div></article>`).join('')
+function show() {
+  const b = buyers[buyer.value], c = calls[call.value]
+  const words = { title: company.value.trim() || 'Your plan', company: company.value.trim() || 'your team', problem: problem.value.trim() || 'this problem' }
+  $('section').innerHTML = `<h2>{title}: ${call.value.toLowerCase()} with a ${buyer.value.replace(/^[HMS]/, l => l.toLowerCase())}</h2>
+    <div class="card"><h4>Your goal</h4><p>${c.goal}</p><h4>What they care about</h4><p>${b.cares}</p><h4>How to open</h4><p>${c.open}</p></div>
+    <h2>What to ask them</h2>${rows([...c.ask, ...b.ask], 'A good answer sounds like', 'If they’re vague, ask')}
+    <h2>What they’ll ask you</h2>${rows([...b.tough, c.tough], 'How to answer', 'Avoid')}
+    <h2>How to end the call</h2><div class="card"><p>${c.close}</p></div>
+    <p class="note">Anything in [brackets] is yours to fill in before the call.</p>`.replace(/{(\w+)}/g, (_, k) => safe(words[k]))
+}
+buyer.innerHTML = options(buyers)
+call.innerHTML = options(calls)
+form.oninput = show
+form.onsubmit = e => e.preventDefault()
+$('#clear').onclick = () => { company.value = problem.value = ''; show(); company.focus() }
+$('#print').onclick = () => print()
+$('#copy').onclick = async e => {
+  const b = e.target
+  b.textContent = await navigator.clipboard.writeText($('section').innerText).then(() => 'Copied', () => 'Copy didn’t work')
+  setTimeout(() => b.textContent = 'Copy the plan', 2000)
+}
+show()
+</script>
+</body>
+</html>
