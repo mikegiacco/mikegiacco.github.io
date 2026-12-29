@@ -91,7 +91,7 @@ export function theory(r, p) {
 export const prepare = c => ({ ...c, size: c.size === 's' && c.open > 60 ? 'm' : c.size, jobs: c.jobs.map(([title, place, date, url, clues, boss, t]) => ({ title, place, date, url, clues, boss, tools: t.map(i => tools[i]), need: classify(title) })) })
 export function find(companies, p, size, now) {
   const own = p.stack?.tools || p.around
-  return companies.filter(c => (size === 'any' || c.size === size) && !own.includes(c.name)).map(c => read(c, p, now)).filter(r => r.main && r.score >= 4.5).sort((a, b) => b.score - a.score)
+  return companies.filter(c => (size === 'any' || c.size === size) && !own.includes(c.name)).map(c => read(c, p, now)).filter(r => r.main && r.score >= 5).sort((a, b) => b.score - a.score)
 }
 
 export function spotted(c, p, now) {
