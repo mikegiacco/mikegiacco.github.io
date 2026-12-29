@@ -17,7 +17,8 @@ label{font-weight:600}
 input,select,textarea{display:block;width:100%;height:52px;margin-top:8px;padding:0 16px;border:1px solid #555;border-radius:12px;background:#000;color:#fff;font:400 17px Figtree,sans-serif}
 ::placeholder{color:#999}
 
-main.start{padding:0}
+main.start,main.lock{padding:0}
+#lock{max-width:460px}#lock button{margin:0;padding:0 24px;font-size:17px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:60px;align-items:center;min-height:calc(100vh - 72px);padding:40px var(--pad);overflow:hidden;background:linear-gradient(90deg,#000 10%,#000a),linear-gradient(#0000 60%,#000),url(../hero.webp) center/cover}
 .hero h1{font-size:clamp(48px,7vw,96px)}.hero button{margin:0 10px 10px 0;padding:15px 28px;font-size:18px}
 .fan{position:relative;height:clamp(300px,40vw,600px)}

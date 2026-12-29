@@ -1,5 +1,14 @@
 export const address = ''
 
+const send = (password, body, wait) => fetch(address, { method: 'POST', signal: AbortSignal.timeout(wait), headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + encodeURIComponent(password) }, body: JSON.stringify(body) })
+export const saved = () => sessionStorage.getItem('password')
+
+export async function unlock(password) {
+  const { status } = await send(password, {}, 20000).catch(() => ({}))
+  if (status === 200) sessionStorage.setItem('password', password)
+  return status === 200 ? '' : status === 401 ? 'That password isn’t right.' : 'The sign-in service didn’t answer. Try again in a minute.'
+}
+
 const flat = s => s.toLowerCase().replace(/[“”"]/g, '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').replace(/[.\s]+$/, '')
 
 export function merge(draft, better, { files, ...deal }) {
@@ -23,8 +32,7 @@ export function merge(draft, better, { files, ...deal }) {
 export async function improve(draft, state) {
   const room = 40000 / state.files.length
   const { files, ai, ...deal } = state
-  const r = await fetch(address, { method: 'POST', signal: AbortSignal.timeout(120000), headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ deal, materials: files.map(f => ({ side: f.side, text: f.text.slice(0, room) })), draft: { slides: draft.slides.map(({ layout, ...s }) => s), gaps: draft.gaps } }) })
+  const r = await send(saved(), { deal, materials: files.map(f => ({ side: f.side, text: f.text.slice(0, room) })), draft: { slides: draft.slides.map(({ layout, ...s }) => s), gaps: draft.gaps } }, 120000)
   if (!r.ok) throw Error(r.status)
   return merge(draft, await r.json(), state)
 }
