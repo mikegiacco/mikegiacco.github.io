@@ -1,4 +1,4 @@
-export const address = ''
+export const address = 'https://call-prepper.mikegiacco.workers.dev'
 
 const send = (password, body, wait) => fetch(address, { method: 'POST', signal: AbortSignal.timeout(wait), headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + encodeURIComponent(password) }, body: JSON.stringify(body) })
 export const saved = () => sessionStorage.getItem('password')
