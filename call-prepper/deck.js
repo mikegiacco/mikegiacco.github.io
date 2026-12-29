@@ -78,7 +78,7 @@ export function build({ company, offer, goal, shift, files, groups }) {
   }).filter(s => s.points.length)
   const fix = take(3, 'fix', 'us')
   const today = [cost, ...take(2, 'problem', 'them')].filter(Boolean)
-  const after = [...new Set([...rank('ease', 'us'), ...rank('growth', 'us'), ...rank('ease', 'us', '', false)])].slice(0, 2)
+  const after = [...new Set([...rank('ease', 'us'), ...rank('growth', 'us'), ...rank('ease', 'us', '', false), ...rank('fix', 'us', '', false), ...rank('plan', 'us', '', false)])].slice(0, 2)
   const price = cost && big(cost).number, speakers = [...new Set(all.map(f => f.who).filter(Boolean))].slice(0, 5)
   const headline = win && win.text.split(/,| and | so | in (?=[a-z]+ (?:days|weeks|months|years))/)[0].replace(/\.$/, '').replace(big(win).number, '*$&*')
   const change = shift.trim().replace(/^(.*\bto )(.+)$/i, '$1*$2*')

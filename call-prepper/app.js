@@ -1,13 +1,14 @@
 import { personas, stances } from './people.js'
 import { facts, useful, build } from './deck.js'
 import { example } from './example.js'
+import { address, improve } from './ai.js'
 import { read } from './read.js'
 import { esc, plain, slideHTML, powerpoint } from './slides.js'
 
 const $ = s => document.querySelector(s), main = $('main')
 const group = (persona, name = personas[persona].name) => ({ name, persona, size: 1, stance: 'unsure', needs: personas[persona].needs.map(n => [...n]) })
-const blank = () => ({ company: '', offer: '', shift: '', goal: '', files: [], groups: [group('finance'), group('user')] })
-let state = blank(), deck, at = 0, view = 'start', note = ''
+const blank = () => ({ company: '', offer: '', shift: '', goal: '', ai: !!address, files: [], groups: [group('finance'), group('user')] })
+let state = blank(), deck, built, at = 0, view = 'start', note = ''
 
 const names = { problem: 'Problem', proof: 'Proof', money: 'Price', safety: 'Safety', terms: 'Terms', fit: 'Fit', plan: 'Plan', ease: 'Easier', support: 'Support', growth: 'Growth' }
 const field = (key, label, hint) => `<label>${label}<input data-set="${key}" value="${esc(state[key])}" placeholder="${hint}"></label>`
@@ -25,7 +26,8 @@ const views = {
   start: () => `<section class="hero"><div><h1>Call Prepper</h1><p>Give it your notes and product info. Tell it who’s in the room. You get a deck, what to land on each slide, and the questions to expect.</p>
     <button class="go" data-do="new">Build my deck</button><button data-do="example">See an example</button></div>
     <div class="fan" aria-hidden="true">${[3, 5, 0].map(i => slideHTML(deck.slides[i], deck)).join('')}</div></section>`,
-  materials: () => `<h1>What have you got?</h1><p class="lead">Your files are read right here in your browser. They aren’t uploaded anywhere.</p>
+  materials: () => `<h1>What have you got?</h1><p class="lead">${address ? 'Your files are opened in your browser. If AI is on, the text goes to a free AI service on Cloudflare to write the deck. Leave out anything confidential.' : 'Your files are read right here in your browser. They aren’t uploaded anywhere.'}</p>
+    ${address ? `<label class="switch"><input type="checkbox" data-set="ai" ${state.ai ? 'checked' : ''}>Use AI to write the deck</label>` : ''}
     <div class="fields">${field('company', 'Who are you meeting?', 'Company name')}${field('offer', 'What are you selling?', 'Your product or service')}${field('shift', 'What changes for them, in one line?', 'From chasing trucks to knowing where they are')}${field('goal', 'What do you want them to agree to?', 'A trial, a second meeting, a signature')}</div>
     <div class="two">${side('them', 'About them', 'Call notes, emails, a job post, their annual report. This is where their problems come from.')}${side('us', 'About you', 'Product sheet, pricing, customer stories, a rollout plan. This is where your answers come from.')}</div>
     <p class="note" role="status">${esc(note)}</p><button class="go" data-do="room">Next: who’s in the room</button>`,
@@ -42,6 +44,7 @@ const views = {
       ${state.groups.length > 1 ? `<button data-do="ungroup" data-i="${i}">Remove this group</button>` : ''}</section>`).join('')}
       <section class="add"><h2>Add a group</h2>${Object.entries(personas).map(([k, p]) => `<button data-do="group" data-k="${k}">${p.name}</button>`).join('')}</section></div>
     <p class="note" role="status">${esc(note)}</p><button class="go" data-do="build">Build the deck</button>`,
+  wait: () => '<h1>Writing your deck</h1><p class="lead" role="status">It’s reading your files and working out what each group needs to hear. This can take a minute or two.</p>',
   deck: () => { const s = deck.slides[at]
     return `<div class="bar"><h1>${esc(deck.name)}</h1><button data-do="present">Present</button><button class="go" data-do="pptx">Download PowerPoint</button></div><p class="note" role="status">${esc(note)}</p>
     <div class="desk"><div><div id="stage">${slideHTML(s, deck, true)}</div>
@@ -56,7 +59,7 @@ const views = {
 function show(next = view, message = '') {
   const moved = next !== view
   view = next; note = message
-  $('nav').innerHTML = view === 'start' ? '' : [['materials', 'Materials'], ['room', 'The room'], ['deck', 'Deck']].map(([k, t]) => `<button data-do="${k === 'deck' ? 'build' : k}" ${k === view ? 'aria-current="step"' : ''}>${t}</button>`).join('')
+  $('nav').innerHTML = view === 'start' ? '' : [['materials', 'Materials'], ['room', 'The room'], ['deck', 'Deck']].map(([k, t]) => `<button data-do="${k === 'deck' ? 'build' : k}" ${k === (view === 'wait' ? 'deck' : view) ? 'aria-current="step"' : ''}>${t}</button>`).join('')
   main.className = view
   main.innerHTML = views[view]()
   if (moved) scrollTo(0, 0)
@@ -77,9 +80,17 @@ const actions = {
   example() { state = structuredClone(example); actions.build() },
   materials: () => show('materials'),
   room: () => show('room'),
-  build() {
+  async build() {
     if (!state.files.length) return show('materials', 'Add at least one file or some text first, so there’s something to build from.')
-    deck = build(state); at = 0; show('deck')
+    const now = JSON.stringify(state)
+    if (now === built) return show('deck')
+    let draft = build(state), message = ''
+    if (state.ai && address) {
+      show('wait')
+      draft = await improve(draft, state).catch(() => (message = 'The free AI is busy or has hit its daily limit, so this deck was built without it.', draft))
+      if (view !== 'wait') return
+    }
+    deck = draft; built = now; at = 0; show('deck', message)
   },
   drop(d) { state.files.splice(d.i, 1); show() },
   paste(d, el) { const t = el.previousElementSibling.value.trim(); if (t) { add('Pasted text', t, d.side); show() } },
@@ -99,13 +110,13 @@ document.addEventListener('input', e => {
   const { set, edit } = e.target.dataset
   if (edit) return change(deck.slides[at], edit, [...e.target.childNodes].map(n => n.nodeName === 'EM' && n.textContent ? `*${n.textContent}*` : n.textContent).join(''))
   if (!set) return
-  change(state, set, e.target.type === 'number' ? +e.target.value || 1 : e.target.value)
+  change(state, set, e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'number' ? +e.target.value || 1 : e.target.value)
 })
 document.addEventListener('change', e => {
   const { set } = e.target.dataset
   if (e.target.type === 'file') return load([...e.target.files], e.target.closest('.drop').dataset.side)
   if (set?.endsWith('persona')) { const g = state.groups[set.split('.')[1]]; g.name = personas[g.persona].name; g.needs = personas[g.persona].needs.map(n => [...n]) }
-  if (/persona|size|stance/.test(set)) { show(); $(`[data-set="${set}"]${e.target.type === 'radio' ? ':checked' : ''}`).focus() }
+  if (/persona|size|stance/.test(set || '')) { show(); $(`[data-set="${set}"]${e.target.type === 'radio' ? ':checked' : ''}`).focus() }
 })
 document.addEventListener('submit', e => {
   e.preventDefault()
