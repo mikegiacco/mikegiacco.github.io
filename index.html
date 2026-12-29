@@ -20,7 +20,8 @@
 const $ = s => document.querySelector(s), link = (url, text) => url ? `<a class="button" href="${url}">${text}</a>` : ''
 function show() {
   const p = projects.find(p => '#' + p.id === location.hash) || projects[0]
-  $('nav').innerHTML = projects.map(q => `<a href="#${q.id}" ${q === p ? 'aria-current="page"' : ''}>${q.name}</a>`).join('')
+  if (!p.how) history.replaceState(null, '', location.pathname)
+  $('nav').innerHTML = projects.map(q => `<a href="${q.how ? '#' + q.id : './'}" ${q === p ? 'aria-current="page"' : ''}>${q.name}</a>`).join('')
   $('main').innerHTML = p.how ? `<h1>${p.name}</h1><p>${p.about}</p>${link(p.app, 'Open it')}${link(p.code, 'See the code')}
     <h2>How to use it</h2><ol>${p.how.map(s => `<li>${s}</li>`).join('')}</ol>`
     : `<h1>Projects</h1><section>${projects.slice(1).map(q => `<a href="#${q.id}"><h2>${q.name}</h2>${q.about}</a>`).join('')}</section>`
