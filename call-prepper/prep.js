@@ -3,7 +3,7 @@ const buyers = {
     cares: 'Growing the business, protecting cash and not wasting time on the wrong thing.',
     ask: [
       ['What are the one or two things you have to get right this year?', 'A clear goal. Tie everything else you say to it.', 'What would make you call this a good year?'],
-      ['How does {problem} get in the way of that?', 'A direct link to the goal. If there isn’t one, find out what does get in the way.', 'If it were gone tomorrow, what would change?'],
+      ['How does dealing with {problem} get in the way of that?', 'A direct link to the goal. If there isn’t one, find out what does get in the way.', 'If it were gone tomorrow, what would change?'],
       ['Who else do you lean on for a decision like this?', 'Names, such as a partner, a finance lead or whoever runs the day to day.', 'Who would tell you not to do this?']
     ],
     tough: [
@@ -16,7 +16,7 @@ const buyers = {
     ask: [
       ['How will you compare the options in front of you?', 'The list they’ll score you on, and what counts most.', 'If two suppliers came in at the same price, what would decide it?'],
       ['Which terms matter most to you?', 'Specifics, such as payment dates, contract length, delivery or the right to cancel.', 'What went wrong in a past contract that you don’t want to repeat?'],
-      ['Who asked for this, and when do they need it?', 'A name and a date. That person can tell you how much {problem} matters.', 'What happens on their side if this runs late?']
+      ['Who asked for this, and when do they need it?', 'A name and a date. That person can tell you how big a deal this is.', 'What happens on their side if this runs late?']
     ],
     tough: [
       ['Someone else is cheaper. Can you match it?', '“Can we check it covers the same things? If it does, let’s talk about which parts you need most and price those.”', 'Matching the number before you’ve compared what’s included.'],
@@ -62,7 +62,7 @@ const buyers = {
   'Sales or marketing leader': {
     cares: 'Hitting the number, moving faster and looking good to their boss.',
     ask: [
-      ['Which goal does {problem} put most at risk?', 'A target with a number and a date, such as leads, new customers or revenue.', 'What will your boss ask you about at the end of the quarter?'],
+      ['Which goal is most at risk because of {problem}?', 'A target with a number and a date, such as leads, new customers or revenue.', 'What will your boss ask you about at the end of the quarter?'],
       ['What would your team do with the time they got back?', 'Something tied to revenue. That’s your value story in their words.', 'What’s the first thing that gets dropped when the team is busy?'],
       ['How do you see what’s working today?', 'They name a report they trust, or admit they don’t have one.', 'What’s one question you can’t answer right now but wish you could?']
     ],
@@ -74,7 +74,7 @@ const buyers = {
   'Person who’ll use it every day': {
     cares: 'Whether it makes their day easier, and whether anyone listened to them first.',
     ask: [
-      ['What does {problem} look like on a normal Tuesday?', 'Small, specific steps and frustrations. Leaders often don’t know these.', 'What did you do about it the last time it came up?'],
+      ['What does dealing with {problem} look like on a normal Tuesday?', 'Small, specific steps and frustrations. Leaders often don’t know these.', 'What did you do about it the last time it came up?'],
       ['If you could fix one part of your day, what would it be?', 'One clear thing. Start with that when you present.', 'Which task do you put off the longest?'],
       ['Who else feels this, and who would need convincing?', 'Names of supporters and skeptics.', 'Who does the team go to when something new shows up?']
     ],
@@ -118,7 +118,7 @@ const calls = {
   },
   'Renewal or account review': {
     goal: 'Prove what they got, catch any risk early and find the next problem worth solving.',
-    open: '“I’d like to look at what {company} set out to do, how {offer} has worked out so far, and where {problem} still gets in the way. What’s changed on your side since we last talked?”',
+    open: '“I’d like to look at what {company} set out to do, how {offer} has worked out so far, and where you’re still dealing with {problem}. What’s changed on your side since we last talked?”',
     ask: [
       ['If you were deciding again today, would you still buy this?', 'A yes with a reason, or a pause. A pause is your early warning.', 'What would have made it an easy yes?'],
       ['Who’s getting the most out of it, and who stopped using it?', 'Names of teams on both sides. One is your next success story and the other is your risk.', 'What did the people who stopped go back to?']
