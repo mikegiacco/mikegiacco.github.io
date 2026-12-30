@@ -8,7 +8,7 @@ const $ = s => document.querySelector(s), main = $('main')
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`)
 const web = u => /^https?:/.test(u) ? esc(u) : ''
 const kept = { get: () => { try { return JSON.parse(localStorage.deals || '[]') } catch { return [] } }, set: v => { try { localStorage.deals = JSON.stringify(v) } catch {} } }
-const state = { text: '', view: 'start', open: false, better: new Map(), top: 6, note: '', smart: false, saved: new Set(kept.get()) }
+const state = { text: '', view: 'start', open: false, better: new Map(), top: 6, note: '', saved: new Set(kept.get()) }
 let companies = [], newcomers = [], updated, rows = [], p, moves = [], run = 0, filter
 
 const examples = [['Salesforce implementations'], ['a small CRM system', 's', 'h', 'm'], ['TV and film production'], ['forklifts'], ['recruiting services', 's', 'h', 'm']]
@@ -53,13 +53,15 @@ const thin = () => {
 }
 
 const views = {
+  lock: () => `<section class="hero"><div><h1>Find Deals</h1><p>This one’s private. Enter the password to open it.</p>
+    <form id="lock"><input type="password" aria-label="Password" autocomplete="current-password" required><button class="go">Open</button></form><p class="note" role="alert">${esc(state.note)}</p></div></section>`,
   start: () => `<section class="hero"><div><h1>Find Deals</h1><p>Companies give away their plans in the jobs they post, the licenses they get and the work they win. Say what you sell and get a short list worth calling, with the reason why.</p>${ask()}
       <p class="try">Try ${examples.map(([t], i) => `<button data-do="example" data-i="${i}">${t}</button>`).join('')}</p><button class="ghost" data-do="spot">I spotted something myself</button></div>
     <section class="moves" aria-label="Clues from this week"><h2>What companies are giving away right now</h2>${moves.slice(0, 3).map(([c, j, q]) => `<div><b>${esc(c.name)}</b>${quote(q, j)}</div>`).join('')}<button data-do="shuffle">Show me others</button></section></section>`,
-  list: () => `${ask()}${state.solo ? '' : filters()}<div class="line"><p role="status">${state.note || (rows.length ? `${Math.min(state.top, rows.length)} worth calling first${rows.length > state.top ? `, out of ${rows.length} with a reason to call` : ''}` : 'I don’t see a good reason to call anyone yet.')}</p>${signedIn() ? '' : `<form id="lock"><input type="password" aria-label="Password" placeholder="Password for AI" autocomplete="current-password" required><button>Turn on AI</button></form>`}</div>
+  list: () => `${ask()}${state.solo ? '' : filters()}<div class="line"><p role="status">${state.note || (rows.length ? `${Math.min(state.top, rows.length)} worth calling first${rows.length > state.top ? `, out of ${rows.length} with a reason to call` : ''}` : 'I don’t see a good reason to call anyone yet.')}</p>${state.solo || !rows.length || state.busy || rows.some(r => r.better) ? '' : '<button data-do="sharpen">Improve with AI</button>'}</div>
     ${rows.length || state.note ? '' : active().length && list(p, blank()).length ? `<p class="lead">Your filters are hiding ${many(list(p, blank()).length, 'company', 'companies')} with a reason to call.</p><button data-do="clear">Clear the filters</button>` : `<p class="lead">Try naming the thing itself, like “payroll software” or “office cleaning”. You can also paste a job post you spotted.</p><button data-do="spot">Paste a job post</button>`}
     ${rows.slice(0, state.top).map(card).join('')}${thin()}${rows.length > state.top ? '<button data-do="more">Show more</button>' : ''} ${rows.length ? '<button data-do="csv">Download the list</button>' : ''}
-    ${state.smart ? '<p class="dim">AI wrote these from the clues shown. Check them before you call.</p>' : ''}`,
+    ${rows.some(r => r.better) ? '<p class="dim">AI wrote these from the clues shown. Check them before you call.</p>' : ''}`,
   saved: () => `<h1>Saved</h1><p class="lead">${rows.length ? 'The companies you kept, with their latest clues.' : 'Nothing here yet. Save a company from your list and it stays on this computer.'}</p>${rows.map(card).join('')}`,
   spot: () => `<h1>What did you spot?</h1><p class="lead">Seen a job post that made you think? Paste it here with the company’s name. Or just name the company and I’ll look for its job board.</p>
     <form id="spot"><label>What do you sell?<input name="sells" value="${esc(state.text)}" required placeholder="Salesforce implementations"></label><label>Company<input name="company" required placeholder="NBCUniversal"></label><label>Job title<input name="title" placeholder="Salesforce Administrator"></label>
@@ -71,7 +73,7 @@ function show(view = state.view, note = '') {
   state.view = view; state.note = note
   const at = document.activeElement?.dataset || {}
   state.open = $('#filters')?.open ?? state.open
-  $('nav').innerHTML = view === 'start' ? '' : [['list', 'Your list'], ['spot', 'I spotted something'], ['saved', `Saved (${state.saved.size})`]].map(([k, t]) => `<button data-do="${k}" ${k === view ? 'aria-current="page"' : ''}>${t}</button>`).join('')
+  $('nav').innerHTML = /start|lock/.test(view) ? '' : [['list', 'Your list'], ['spot', 'I spotted something'], ['saved', `Saved (${state.saved.size})`]].map(([k, t]) => `<button data-do="${k}" ${k === view ? 'aria-current="page"' : ''}>${t}</button>`).join('')
   main.className = view; main.innerHTML = views[view]()
   if (moved) scrollTo(0, 0)
   else if (at.g) main.querySelector(`[data-do="${at.do}"][data-g="${at.g}"][data-k="${at.k}"]`)?.focus({ preventScroll: true })
@@ -85,19 +87,21 @@ function list(p, f = filter) {
 }
 function refresh() { state.solo = false; rows = list(p); state.top = 6; show('list') }
 
-async function search() {
-  const id = ++run
-  p = profile(state.text, { chosen: filter.service }); state.top = 6; state.smart = state.solo = false; state.better.clear()
+function search() {
+  run++; state.busy = false
+  p = profile(state.text, { chosen: filter.service }); state.top = 6; state.solo = false; state.better.clear()
   rows = list(p); show('list')
-  if (!signedIn()) return
-  show('list', 'Reading the clues. This can take a minute.')
+}
+async function sharpen() {
+  const id = ++run
+  state.busy = true; show('list', 'Reading the clues. This can take a minute.')
   try {
     const better = await plan(state.text, Object.keys(needs)), next = profile(state.text, { chosen: filter.service, needs: [...new Set([...p.needs, ...(better.needs || [])])].slice(0, 4), words: Array.isArray(better.words) ? better.words : [] })
     const wide = list(next), written = await improve(wide.slice(0, 12), state.text)
     if (id !== run) return
     if (!written.length) throw 0
-    p = next; written.forEach(w => state.better.set(w.c.board, w.better)); rows = list(p); state.smart = true; show()
-  } catch { if (id === run) show('list', 'The free AI is busy or has hit its daily limit, so this list was built without it.') }
+    state.busy = false; p = next; written.forEach(w => state.better.set(w.c.board, w.better)); rows = list(p); show('list')
+  } catch { if (id === run) state.busy = false, show('list', 'The free AI is busy or has hit its daily limit, so this list was built without it.') }
 }
 
 async function spot(f) {
@@ -109,9 +113,9 @@ async function spot(f) {
   if (id !== run) return
   if (!c) return show('spot', post ? 'I couldn’t open that link. Paste the words from the post instead.' : 'I couldn’t find a public job board for them. Paste a job post and I’ll work from that.')
   if (c.board === 'spotted') c.jobs[0].date = ''
-  p = p1; const r = spotted(c, p, updated); rows = [r]; state.top = 6; state.smart = false; state.solo = true
+  p = p1; const r = spotted(c, p, updated); rows = [r]; state.top = 6; state.solo = true
   show('list', r.loose ? 'Here’s what I can read from it. The link to what you sell is thin, so check it.' : 'Here’s what it tells me')
-  if (signedIn()) { const [w] = await improve([r], sells).catch(() => []); if (w && id === run) { rows = [w]; state.smart = true; show('list', 'Here’s what it tells me') } }
+  const [w] = await improve([r], sells).catch(() => []); if (w && id === run) { rows = [w]; show('list', 'Here’s what it tells me') }
 }
 
 const actions = {
@@ -121,7 +125,7 @@ const actions = {
   clear() { filter = { ...blank(), service: filter.service }; refresh() },
   tag(d) { if (!filter[d.g].includes(d.k)) filter[d.g].push(d.k); state.view === 'list' && state.text ? refresh() : state.text && search(); scrollTo(0, 0) },
   shuffle() { moves.push(...moves.splice(0, 3)); show() },
-  spot: () => show('spot'), list: () => state.text ? search() : show('start'), more() { state.top += 6; show() },
+  spot: () => show('spot'), list: () => !state.text ? show('start') : p?.text === state.text ? refresh() : search(), sharpen, more() { state.top += 6; show() },
   saved() { p ||= profile(state.text || 'what we do'); rows = [...companies.filter(c => state.saved.has(c.board)).map(c => spotted(c, p, updated)), ...newcomers.filter(f => state.saved.has(f.board)).map(f => fresh.read(f, p.text, updated))]; show('saved') },
   save(d, el) { if (!state.saved.delete(d.b)) state.saved.add(d.b); kept.set([...state.saved]); const on = state.saved.has(d.b); el.textContent = on ? 'Saved' : 'Save'; el.setAttribute('aria-pressed', on); $('nav button:last-child').textContent = `Saved (${state.saved.size})` },
   copy: (d, el) => { const t = el.previousElementSibling; return navigator.clipboard.writeText(t.value).then(() => el.textContent = 'Copied', () => t.select()) },
@@ -135,7 +139,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-do]'
 document.addEventListener('submit', async e => {
   e.preventDefault()
   if (e.target.id === 'spot') return spot(e.target)
-  if (e.target.id === 'lock') { e.target.querySelector('button').textContent = 'Checking...'; const problem = await unlock(e.target.querySelector('input').value); return problem ? show('list', problem) : search() }
+  if (e.target.id === 'lock') { e.target.querySelector('button').textContent = 'Checking...'; const problem = await unlock(e.target.querySelector('input').value); return problem ? show('lock', problem) : load() }
   const typed = $('#text').value.trim()
   if (typed !== state.text) filter.service = null
   state.text = typed
@@ -145,9 +149,10 @@ document.addEventListener('submit', async e => {
 
 document.addEventListener('change', e => { if (/^(min|days|place)$/.test(e.target.id)) { filter[e.target.id] = e.target.id === 'place' ? e.target.value.trim() : +e.target.value; refresh() } })
 
-try {
+async function load() { try {
   const data = await fetch(/github\.io$/.test(location.hostname) ? 'https://raw.githubusercontent.com/mikegiacco/mikegiacco.github.io/find-deals-data/data.json' : 'data.json').then(r => { if (!r.ok) throw 0; return r.json() })
   updated = data.updated; companies = data.companies.map(prepare); newcomers = (data.fresh || []).map(fresh.prepare)
   moves = companies.flatMap(c => c.jobs.filter(j => (new Date(updated) - new Date(j.date)) / 864e5 < 21).flatMap(j => { const q = j.clues.find(q => q[0] === 'new' && q[2] >= 3); return q && !c.board.startsWith('hn/') && q[1].length < 210 && /[.!]$/.test(q[1]) && q[1].match(/\b(we|our|is|are)\b/i) ? [[c, j, q[1], q[2] + /director|head|vp|chief|lead/i.test(j.title)]] : [] }).sort((a, b) => b[3] - a[3]).slice(0, 1)).map(m => [Math.random(), m]).sort((a, b) => a[0] - b[0]).map(m => m[1])
-  show()
-} catch (e) { console.error(e); main.innerHTML = '<h1>Find Deals</h1><p class="lead">The clues didn’t load. Refresh the page to try again.</p>' }
+  show('start')
+} catch (e) { console.error(e); main.innerHTML = '<h1>Find Deals</h1><p class="lead">The clues didn’t load. Refresh the page to try again.</p>' } }
+signedIn() ? load() : show('lock')
