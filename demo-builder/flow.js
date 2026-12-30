@@ -1,10 +1,10 @@
 import { words, list, single } from './plan.js'
-const cap = s => s[0].toUpperCase() + s.slice(1)
+const cap = s => s[0].toUpperCase() + s.slice(1), first = x => x.knows.split(',')[0].trim()
 
 // One of each main job, and anything extra feeds the story as a source
 export function layout(s) {
   const by = type => s.stack.filter(t => t.type === type), pick = type => { const all = by(type); return all.find(t => t.add) || all[0] }
-  const hub = by('hub').find(t => !t.add) || by('hub')[0] || { name: s.offer.trim() || 'Your product', type: 'hub', knows: '', add: true, own: true }, data = pick('data')
+  const hub = by('hub').find(t => !t.add) || by('hub')[0] || { name: s.offer.trim() || 'Your product', type: 'hub', job: 'Main work app', knows: '', add: true, own: true }, data = pick('data')
   const sources = s.stack.filter(t => t.type === 'source' || (t.type === 'hub' && t !== hub) || (t.type === 'data' && t !== data))
   const ai = by('ai').sort((a, b) => (a.name === 'Claude') - (b.name === 'Claude'))
   return { sources, link: by('link'), data, hub, ai, chat: by('chat'), reach: by('reach'), report: by('report') }
@@ -44,20 +44,20 @@ export function map(s, step, today, esc) {
   return `<div class="map"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="How the systems connect">
     ${edges.map(e => `<path d="${line(e)}" class="${cut(e) ? 'cut' : seen.has(e[1]) && seen.has(e[0]) ? 'seen' : ''} ${!cut(e) && live(e) ? 'live' : ''} ${now.back ? 'rev' : ''}"/>`).join('')}
     ${[...pos].map(([t, [x, y]]) => { const long = t.name.length > 15, name = long ? t.name.slice(0, 14).trim() + '…' : t.name
-      return `<g transform="translate(${x} ${y})" class="node ${off(t) ? 'off' : ''} ${now.at.includes(t) ? 'at' : seen.has(t) ? 'seen' : ''}" ${t.add && !today && !t.own ? `data-do="off" data-k="${esc(t.name)}" role="button" tabindex="0" aria-pressed="${off(t)}" aria-label="${off(t) ? 'Put back' : 'Take away'} ${esc(t.name)}"` : ''}><title>${esc(t.name)}</title><rect width="${w}" height="64" rx="16"/><text x="18" y="${t.add ? 28 : 40}">${esc(name)}</text>${t.add ? `<text x="18" y="50" class="new">${off(t) ? today ? 'Not there yet' : 'Taken away' : 'New'}</text>` : ''}</g>` }).join('')}</svg></div>`
+      return `<g transform="translate(${x} ${y})" class="node ${off(t) ? 'off' : ''} ${now.at.includes(t) ? 'at' : seen.has(t) ? 'seen' : ''}" ${t.add && !today && !t.own ? `data-do="off" data-k="${esc(t.name)}" role="button" tabindex="0" aria-pressed="${off(t)}" aria-label="${off(t) ? 'Put back' : 'Take away'} ${esc(t.name)}"` : ''}><title>${esc(t.name)}</title><rect width="${w}" height="64" rx="16"/><text x="18" y="28">${esc(name)}</text><text x="18" y="50" class="new">${off(t) ? today ? 'Not there yet' : 'Taken away' : (t.add ? 'New: ' : '') + t.job}</text></g>` }).join('')}</svg></div>`
 }
 
 export const missing = (s, b) => (b.kind === 'hub' ? [layout(s).link[0], layout(s).data, ...b.at] : b.at).find(x => x && s.off.includes(x.name))
 export function screen(s, b, today, { t, rows, esc }) {
   const l = layout(s), src = l.sources, gone = !today && missing(s, b), row = t('row.0', rows[0])
-  const clue = (x, i) => t('flow.clue' + i, `Something changed in the ${x.knows || 'data'}`), plan = t('flow.plan', 'Get in touch today, before this turns into a bigger problem')
+  const clue = (x, i) => t('flow.clue' + i, `Something changed in the ${first(x) || 'data'}`), plan = t('flow.plan', 'Get in touch today, before this turns into a bigger problem')
   if (gone || today && b.kind !== 'clues') return `<div class="box gapbox"><h4>${today ? 'Today' : `Without ${esc(gone.name)}`}</h4><p>${t(`flow.${today ? 'now' : 'gone'}.${b.kind}`, today || b.kind === 'hub' ? b.now : b.gone)}</p></div>`
   const says = (who, text, cls = '') => `<div class="say ${cls}"><b>${who}</b><p>${text}</p></div>`, person = esc((s.people[0]?.name) || 'You'), read = src.length ? src : [l.hub]
   const body = {
-    clues: () => `<div class="pieces">${src.map((x, i) => `<div class="box"><h4>${esc(x.name)}</h4><p>${row}</p><b>${clue(x, i)}</b></div>`).join('')}</div>`,
+    clues: () => `<div class="pieces">${src.map((x, i) => `<div class="box"><h4>${esc(x.name)}</h4><p class="fine">${esc(x.job)}${x.knows ? `: ${esc(x.knows)}` : ''}</p><p>${row}</p><b>${clue(x, i)}</b></div>`).join('')}</div>`,
     pass: () => `<div class="pieces"><div class="box"><h4>${esc(read[0].name)}</h4><b>${clue(read[0], 0)}</b></div><i class="wire on"></i><div class="box"><h4>${esc((l.data || l.hub).name)}</h4><b>${t('flow.moved', 'Arrived by itself')}</b></div></div>`,
     join: () => `<h4>${row}</h4><ul class="found">${src.map((x, i) => `<li style="--i:${i}"><span>From ${esc(x.name)}</span><b>${clue(x, i)}</b></li>`).join('')}</ul><em>${src.length > 1 ? `${src.length} systems, one record` : 'Matched to the right record'}</em>`,
-    hub: () => `${rows.slice(0, 4).map((r, i) => `<div class="row ${i ? '' : 'on'}"><b>${t('row.' + i, r)}</b><em class="${i ? '' : 'bad'}">${i ? 'On track' : 'Needs you'}</em></div>${i ? '' : `<p class="alert">${t('flow.why', src.length ? `${cap(list(src.map(x => x.knows || x.name)))} changed` : 'Something changed and nobody has picked it up')}</p>`}`).join('')}`,
+    hub: () => `${rows.slice(0, 4).map((r, i) => `<div class="row ${i ? '' : 'on'}"><b>${t('row.' + i, r)}</b><em class="${i ? '' : 'bad'}">${i ? 'On track' : 'Needs you'}</em></div>${i ? '' : `<p class="alert">${t('flow.why', src.length ? `${cap(list(src.map(x => first(x) || x.name)))} changed` : 'Something changed and nobody has picked it up')}</p>`}`).join('')}`,
     think: () => `${says(person, `${t('flow.ask', 'What should we do about')} ${row}?`, 'me')}<ul class="found ticks">${read.map((x, i) => `<li style="--i:${i}">Read ${esc(x.knows || x.name)}${x.knows ? ` from ${esc(x.name)}` : ''}</li>`).join('')}</ul>${says(esc(b.at[0]?.name || ''), plan)}<em>Waiting for ${person} to approve</em>`,
     draft: () => `${says(esc(b.at[0]?.name || ''), t('flow.draft', 'Hi, I noticed something changed and wanted to check in. Can we talk tomorrow?'))}<em>Waiting for ${person} to approve</em>`,
     tell: () => `<h4>#${esc(words(s).t.replace(/\s+/g, '-'))}</h4>${says(esc(l.hub.name), `<b>${row}</b> ${t('flow.msg', 'needs you today. Here’s what happened and what to do next.')}`)}${says(person, t('flow.reply', 'On it. Calling now.'), 'me')}`,
@@ -67,5 +67,5 @@ export function screen(s, b, today, { t, rows, esc }) {
     sum: () => { const all = beats(s).filter(x => /join|pass|hub|think|draft|tell|report/.test(x.kind)).slice(0, 4), out = x => missing(s, x)
       return `<table><tr><th>Today</th><th>With the new setup</th></tr>${all.map(x => `<tr><td>${t('flow.now.' + x.kind, x.now)}</td><td class="${out(x) ? 'gapbox' : ''}">${out(x) ? `Still like today, without ${esc(out(x).name)}` : t('flow.fixed.' + x.kind, x.title)}</td></tr>`).join('')}</table>` }
   }[b.kind]()
-  return /clues|pass|sum/.test(b.kind) ? body : `<div class="app"><div class="top"><b>${esc(b.at[0].name)}</b><span>sample</span></div><div class="view">${body}</div></div>`
+  return /clues|pass|sum/.test(b.kind) ? body : `<div class="app"><div class="top"><b>${esc(b.at[0].name)}</b><span>Sample ${esc(b.at[0].knows) || 'data'}</span></div><div class="view">${body}</div></div>`
 }

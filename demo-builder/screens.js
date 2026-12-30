@@ -1,5 +1,6 @@
 import { words, names, list, yearly } from './plan.js'
 import { beats, answered, map, screen, missing } from './flow.js'
+import { support } from './docs.js'
 import { kinds } from './kinds.js'
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`)
 const cap = s => s[0].toUpperCase() + s.slice(1)
@@ -41,6 +42,19 @@ export const scenes = s => [{ id: 'open', name: 'Open' }, ...(s.stack.length ? [
 export const count = (s, x) => /today|fixed/.test(x.id) ? beats(s, x.id === 'today').length : x.m ? steps(s, x.m) : 1
 const wrap = (top, body, cls = '') => `<div class="stage ${cls}"><div class="inner">${top}${body}</div></div>`
 
+// What the current screen claims, so a document can back it up
+export const claim = m => ({ key: m.kind, kind: m.kind, text: [m.see, ...m.lines.map(l => l.text)].join(' ') })
+const beatKinds = { pass: 'connect', join: 'find', hub: 'catch', think: 'auto', draft: 'auto', back: 'connect', report: 'report', sum: 'money' }
+export function point(s, at, step) {
+  const { id, m } = scenes(s)[at]
+  if (m) return claim(m)
+  if (id !== 'fixed') return
+  const b = beats(s)[step], met = s.moments.find(x => x.in && !x.real && answered(s, x.kind) === step)
+  if (missing(s, b)) return
+  return met ? claim(met) : beatKinds[b.kind] && { key: 'flow.' + b.kind, kind: beatKinds[b.kind], text: b.title, tools: b.at.map(x => x.name) }
+}
+const cited = (s, at, step) => { const p = point(s, at, step), x = p && s.onstage[p.key] && support(s, p); return x ? `<p class="cited">“${esc(x.text)}” <b>${esc(x.doc)}</b></p>` : '' }
+
 export function sceneHTML(s, at, step = 0, edit = false) {
   const shown = s.moments.filter(m => m.in), { id, m } = scenes(s)[at]
   if (/open|end/.test(id)) {
@@ -57,10 +71,10 @@ export function sceneHTML(s, at, step = 0, edit = false) {
     const voice = (today ? shown.filter(x => ['catch', 'auto', 'find'].includes(x.kind)) : met).filter(x => x.lines.some(l => l.who))[0]
     return wrap(`<p class="heard">${voice ? `${quote(voice.lines.filter(l => l.who))} <b>${esc(list(names(voice)))}</b>` : esc(today ? 'What happens today' : `The same ${w.o}, solved`)}</p>`,
       `${map(s, step, today, esc)}<div class="beat ${/clues|pass|sum/.test(b.kind) ? 'wide' : ''}"><div><p>${today ? 'Today' : 'With the new setup'}, step ${step + 1} of ${all.length}</p><h3>${lost ? `Without ${esc(lost.name)}` : t(`flow.${id}.${b.kind}`, today && b.kind !== 'clues' ? b.at[0].add ? `There’s no ${b.at[0].name}` : b.at[0].name : b.title)}</h3>
-        ${met.length ? `<p class="met">${met.map(x => `<b>${esc(x.see)}</b>`).join('')}</p>` : ''}${step < all.length - 1 ? btn('do hot', today ? 'Then what?' : lost ? 'Next' : b.next) : ''}</div>${screen(s, b, today, { t, rows, esc })}</div><p class="fine">Sample screens and data, not the real products</p>`, `flow ${today ? 'today' : ''}`)
+        ${met.length ? `<p class="met">${met.map(x => `<b>${esc(x.see)}</b>`).join('')}</p>` : ''}${step < all.length - 1 ? btn('do hot', today ? 'Then what?' : lost ? 'Next' : b.next) : ''}</div>${screen(s, b, today, { t, rows, esc })}</div>${cited(s, at, step)}<p class="fine">Sample screens and data, not the real products</p>`, `flow ${today ? 'today' : ''}`)
   }
   const said = m.lines.filter(l => l.who), top = said.length ? `<p class="heard">${quote(said)} <b>${esc(list(names(m)))}</b></p>` : m.real ? '' : `<p class="heard">${esc(m.see)}</p>`
   const body = m.real ? `<div class="real"><p>Now watch this</p><h3>${esc(m.see)}</h3></div>`
     : `<div class="app"><div class="top"><b>${esc(w.u)}</b><span>${s.company.trim() ? `${esc(s.company)}, ` : ''}sample data</span></div><div class="view">${screens[m.kind]({ ...w, t, btn, rows, step, T: cap(w.t), roles, math: s.math })}</div></div>`
-  return wrap(top, body, m.real ? 'live' : '')
+  return wrap(top, body + cited(s, at, step), m.real ? 'live' : '')
 }
