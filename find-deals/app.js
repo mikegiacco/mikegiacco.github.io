@@ -70,6 +70,7 @@ function show(view = state.view, note = '') {
   const moved = view !== state.view
   state.view = view; state.note = note
   const at = document.activeElement?.dataset || {}
+  state.open = $('#filters')?.open ?? state.open
   $('nav').innerHTML = view === 'start' ? '' : [['list', 'Your list'], ['spot', 'I spotted something'], ['saved', `Saved (${state.saved.size})`]].map(([k, t]) => `<button data-do="${k}" ${k === view ? 'aria-current="page"' : ''}>${t}</button>`).join('')
   main.className = view; main.innerHTML = views[view]()
   if (moved) scrollTo(0, 0)
@@ -143,7 +144,6 @@ document.addEventListener('submit', async e => {
 })
 
 document.addEventListener('change', e => { if (/^(min|days|place)$/.test(e.target.id)) { filter[e.target.id] = e.target.id === 'place' ? e.target.value.trim() : +e.target.value; refresh() } })
-document.addEventListener('toggle', e => { if (e.target.id === 'filters') state.open = e.target.open }, true)
 
 try {
   const data = await fetch(/github\.io$/.test(location.hostname) ? 'https://raw.githubusercontent.com/mikegiacco/mikegiacco.github.io/find-deals-data/data.json' : 'data.json').then(r => { if (!r.ok) throw 0; return r.json() })
