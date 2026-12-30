@@ -35,6 +35,8 @@ export const news = async name => {
 }
 
 const months = ['https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=6', 'https://hn.algolia.com/api/v1/items/']
+const fields = { Health: 'health|medical|clinic|patient|biotech|drug|therap', Finance: 'fintech|bank|payment|trading|insur|lending|crypto|accounting|financ', Security: 'cyber|security platform|threat', Education: 'education|students|teachers|learning platform', Energy: 'energy|solar|climate|battery|grid', Aerospace: 'aerospace|satellite|defense|drone', Logistics: 'logistics|freight|supply chain|shipping', Property: 'real estate|construction|property', Manufacturing: 'manufactur|robot|hardware|semiconductor', Media: 'games?\\b|video|music|media|publish', Retail: 'e-?commerce|retail|shopping', AI: 'ai\\b|llm|machine learning|agents' }
+const field = text => Object.entries(fields).map(([k, r]) => [k, (text.match(new RegExp(`\\b(${r})`, 'gi')) || []).length]).sort((a, b) => b[1] - a[1]).filter(x => x[1] > 1)[0]?.[0] || 'Software'
 export async function startups() {
   const { hits } = await get(months[0]), threads = await Promise.all(hits.filter(h => /who is hiring/i.test(h.title)).slice(0, 2).map(h => get(months[1] + h.objectID)))
   return threads.flatMap(t => t.children).filter(x => x.text).map(x => {
@@ -42,6 +44,6 @@ export async function startups() {
     const name = parts[0].replace(/\(.*?\)|https?:\S+|\bYC.*|[*]/g, '').trim(), title = parts.slice(1).find(s => /engineer|sales|manager|lead|head|develop|design|market|account|support|scien|analyst|operat|founding|director|product/i.test(s) && !/https?:/.test(s))
     if (parts.length < 3 || !title || !name || name.length > 32 || /hiring|engineer|qualcomm|coveo|remote/i.test(name)) return
     const url = 'https://news.ycombinator.com/item?id=' + x.id, date = x.created_at.slice(0, 10), jobs = title.slice(0, 120).split(/, (?=[A-Z])| & (?=[A-Z])|; | \/ /).slice(0, 6)
-    return { size: 's', board: 'hn/' + x.id, name, open: jobs.length, checked: date, stage: text.slice(0, 700).match(/\b(pre-?seed|seed[- ](stage|funded)|series [a-e]\b|YC[- ]?[A-Z]’?\d\d)/i)?.[0] || '', news: [], jobs: jobs.map(t => row({ title: t, place: parts.find(s => /remote|onsite|hybrid|[A-Z][a-z]+, [A-Z]/i.test(s))?.slice(0, 60) || '', date, url, clues: clues(all), boss: '', tools: mentions(text) })) }
+    return { size: 's', industry: field(text), board: 'hn/' + x.id, name, open: jobs.length, checked: date, stage: text.slice(0, 700).match(/\b(pre-?seed|seed[- ](stage|funded)|series [a-e]\b|YC[- ]?[A-Z]’?\d\d)/i)?.[0] || '', news: [], jobs: jobs.map(t => row({ title: t, place: parts.find(s => /remote|onsite|hybrid|[A-Z][a-z]+, [A-Z]/i.test(s))?.slice(0, 60) || '', date, url, clues: clues(all), boss: '', tools: mentions(text) })) }
   }).filter((c, i, a) => c && a.findIndex(x => x?.name.toLowerCase() === c.name.toLowerCase()) === i)
 }
