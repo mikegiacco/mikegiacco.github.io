@@ -14,5 +14,13 @@ const projects = [
     how: ['Say what you sell. It can be anything, from a CRM to forklifts.', 'Get a short list of companies, with a theory about each one, the public clue behind it and what could make it wrong.', 'Spotted something yourself? Paste the job post and see what it tells you.'],
     app: 'find-deals/',
     code: 'https://github.com/mikegiacco/mikegiacco.github.io/tree/main/find-deals'
+  },
+  {
+    id: 'demo-builder',
+    name: 'Demo Builder',
+    about: 'Discovery told you what’s wrong. This helps you prove you can fix it, with a clickable demo of their problem being solved across the tools they use and the ones you’d add.',
+    how: ['Go through four short steps: who they are, what they said, their tech stack and the documents that back you up. Then generate the demo.', 'See what each person needs to see, what to leave out and what to find out first.', 'Walk through today and the fix, tool by tool. Check off their list together, then send the follow-up.'],
+    app: 'demo-builder/',
+    code: 'https://github.com/mikegiacco/mikegiacco.github.io/tree/main/demo-builder'
   }
 ]
