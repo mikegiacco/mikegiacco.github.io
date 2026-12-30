@@ -23,7 +23,7 @@ const hits = (text, k) => (text.match(kinds[k].clue) || []).length
 const asked = text => text.match(/\b(?:see|show (?:me|us))\s+(?!if|how|who|what|where|when|why)(.+?)(?:\s+before\b.*|[.!?]|$)/i)?.[1]
 const place = text => signal.test(text) ? Object.keys(kinds).map(k => [k, hits(text, k)]).filter(x => x[1]).sort((a, b) => b[1] - a[1])[0]?.[0] || (/\b(worr|afraid|concern)/i.test(text) || explicit.test(text) ? 'own' : 0) : 0
 export const words = s => ({ t: s.thing.trim().toLowerCase() || 'requests', o: single(s.thing.trim().toLowerCase() || 'requests'), u: s.offer.trim() || 'Your product',
-  system: (s.notes.match(/\bour ((?:[a-z-]+ ){1,3}(?:system|software|platform|crm|erp))\b/i) || [, ''])[1].replace(/^/, 'the ').replace(/^the $/, 'the current system') })
+  system: (s.stack.some(t => t.type === 'source') ? ['', ''] : s.notes.match(/\bour ((?:[a-z-]+ ){1,3}(?:system|software|platform|crm|erp))\b/i) || ['', ''])[1].replace(/^/, 'the ').replace(/^the $/, s.stack.find(t => t.type === 'source')?.name || 'the current system') })
 export const moment = (k, s, lines = []) => ({ kind: k, lines, see: k === 'own' && lines.map(l => asked(l.text)).filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1))[0] || kinds[k].see(words(s)), say: kinds[k].say, ask: kinds[k].ask, in: true, real: !!kinds[k].real })
 export const names = m => uniq(m.lines.map(l => l.who))
 
@@ -65,12 +65,14 @@ export function why(s, m) {
 }
 
 export function gaps(s) {
+  const news = s.stack.filter(t => t.add).map(t => t.name)
   const shown = s.moments.filter(m => m.in), covered = shown.flatMap(names), all = s.moments.flatMap(m => m.lines)
   return [
     ...s.people.filter(p => !covered.includes(p.name)).map(p => [`You don’t know what ${p.name} needs to see.`, `${p.name}, what would make this an easy yes for you?`]),
     !s.people.some(p => p.last) && [s.people.length ? 'You haven’t marked who has the final say.' : 'You don’t know who has the final say.', 'Who else needs to be comfortable with this before you go ahead?'],
     !all.some(l => explicit.test(l.text)) && ['Nobody has told you what would get a yes.', 'If I could show you one thing that would settle this, what would it be?'],
     !s.math.real && ['You don’t have a number for what the problem costs.', 'What does it cost you each time this happens?'],
+    s.stack.some(t => t.type === 'source') && news.length && [`You need to know how ${list(s.stack.filter(t => t.type === 'source').map(t => t.name))} would connect.`, 'Who looks after that system, and has anything been connected to it before?'],
     shown.length > 5 && [`${shown.length} is a lot to show.`, 'If we only had ten minutes, which of these would you want to see?'],
     !s.goal.trim() && ['You haven’t said what you’re asking them to do next.', 'If this does what you need, what happens next on your side?']
   ].filter(Boolean)

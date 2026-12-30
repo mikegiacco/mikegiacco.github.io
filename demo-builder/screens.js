@@ -1,4 +1,6 @@
 import { words, names, list, yearly } from './plan.js'
+import { beats, answered, map, screen, missing } from './flow.js'
+import { kinds } from './kinds.js'
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`)
 const cap = s => s[0].toUpperCase() + s.slice(1)
 export const cash = m => m.sign + Math.round(yearly(m)).toLocaleString('en-US')
@@ -33,12 +35,16 @@ const screens = {
 }
 
 const quote = l => `“${esc(l.reduce((a, b) => (b.text.length < 150 && b.text.length > a.text.length) || a.text.length > 150 ? b : a).text)}”`
+// With a tech stack, one walk-through answers most of the list and only the rest gets its own screen
+export const scenes = s => [{ id: 'open', name: 'Open' }, ...(s.stack.length ? [{ id: 'today', name: 'Today' }, { id: 'fixed', name: 'Solved' }] : []),
+  ...s.moments.filter(m => m.in && (m.real || answered(s, m.kind) < 0)).map(m => ({ id: m.kind, name: kinds[m.kind].name, m })), { id: 'end', name: 'Get the yes' }]
+export const count = (s, x) => /today|fixed/.test(x.id) ? beats(s, x.id === 'today').length : x.m ? steps(s, x.m) : 1
 const wrap = (top, body, cls = '') => `<div class="stage ${cls}"><div class="inner">${top}${body}</div></div>`
 
 export function sceneHTML(s, at, step = 0, edit = false) {
-  const shown = s.moments.filter(m => m.in), m = shown[at - 1]
-  if (!m) {
-    const end = at > 0, yes = shown.filter(x => s.ticks[x.kind] === 'yes').length, open = shown.filter(x => s.ticks[x.kind] === 'no')
+  const shown = s.moments.filter(m => m.in), { id, m } = scenes(s)[at]
+  if (/open|end/.test(id)) {
+    const end = id === 'end', yes = shown.filter(x => s.ticks[x.kind] === 'yes').length, open = shown.filter(x => s.ticks[x.kind] === 'no')
     return wrap('', `<h3>${end ? 'Did you see what you came for?' : 'What you asked to see'}</h3><ol class="asks">${shown.map(x => `<li class="${end ? s.ticks[x.kind] || '' : ''}"><div><b>${esc(x.see)}</b><span>${esc(names(x).length ? `For ${list(names(x))}` : '')}</span></div>${end ? `<p><button data-do="tick" data-k="${x.kind}" data-v="yes" aria-pressed="${s.ticks[x.kind] === 'yes'}">Seen it</button><button data-do="tick" data-k="${x.kind}" data-v="no" aria-pressed="${s.ticks[x.kind] === 'no'}">Not yet</button></p>` : ''}</li>`).join('')}</ol>
       ${end ? `<p class="next">${shown.length && yes === shown.length ? `That’s everything you asked for. ${s.goal.trim() ? `Next: ${esc(s.goal)}.` : 'What happens next?'}` : open.length ? `${open.length > 1 ? `${open.length} things` : 'One thing'} left to sort out. What would settle ${open.length > 1 ? 'them' : 'it'}?` : ''}</p>` : ''}`, 'recap')
   }
@@ -46,6 +52,13 @@ export function sceneHTML(s, at, step = 0, edit = false) {
   const btn = (cls, text, to = step + 1) => edit ? `<span class="b ${cls}">${text}</span>` : `<button class="b ${cls}" data-do="step" data-i="${to}">${text}</button>`
   const given = s.examples.split(/\n/).map(x => x.trim()).filter(Boolean), rows = [0, 1, 2, 3, 4].map(i => given[i] || `${cap(w.o)} ${2041 + i * 7}`)
   const roles = [...new Set(s.people.map(p => p.role || p.name))].slice(0, 2); while (roles.length < 2) roles.push(['Manager', 'Team member'][roles.length]); roles.push('Someone outside')
+  if (!m) {
+    const today = id === 'today', all = beats(s, today), b = all[step], lost = !today && missing(s, b), met = today || lost ? [] : shown.filter(x => !x.real && answered(s, x.kind) === step)
+    const voice = (today ? shown.filter(x => ['catch', 'auto', 'find'].includes(x.kind)) : met).filter(x => x.lines.some(l => l.who))[0]
+    return wrap(`<p class="heard">${voice ? `${quote(voice.lines.filter(l => l.who))} <b>${esc(list(names(voice)))}</b>` : esc(today ? 'What happens today' : `The same ${w.o}, solved`)}</p>`,
+      `${map(s, step, today, esc)}<div class="beat ${/clues|pass|sum/.test(b.kind) ? 'wide' : ''}"><div><p>${today ? 'Today' : 'With the new setup'}, step ${step + 1} of ${all.length}</p><h3>${lost ? `Without ${esc(lost.name)}` : t(`flow.${id}.${b.kind}`, today && b.kind !== 'clues' ? b.at[0].add ? `There’s no ${b.at[0].name}` : b.at[0].name : b.title)}</h3>
+        ${met.length ? `<p class="met">${met.map(x => `<b>${esc(x.see)}</b>`).join('')}</p>` : ''}${step < all.length - 1 ? btn('do hot', today ? 'Then what?' : lost ? 'Next' : b.next) : ''}</div>${screen(s, b, today, { t, rows, esc })}</div><p class="fine">Sample screens and data, not the real products</p>`, `flow ${today ? 'today' : ''}`)
+  }
   const said = m.lines.filter(l => l.who), top = said.length ? `<p class="heard">${quote(said)} <b>${esc(list(names(m)))}</b></p>` : m.real ? '' : `<p class="heard">${esc(m.see)}</p>`
   const body = m.real ? `<div class="real"><p>Now watch this</p><h3>${esc(m.see)}</h3></div>`
     : `<div class="app"><div class="top"><b>${esc(w.u)}</b><span>${s.company.trim() ? `${esc(s.company)}, ` : ''}sample data</span></div><div class="view">${screens[m.kind]({ ...w, t, btn, rows, step, T: cap(w.t), roles, math: s.math })}</div></div>`

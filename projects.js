@@ -18,8 +18,8 @@ const projects = [
   {
     id: 'demo-builder',
     name: 'Demo Builder',
-    about: 'Show them the few things they need to see to say yes. Paste what the client told you and get a clickable demo in the right order, with what to say and what to skip.',
-    how: ['Paste your call notes and say what you sell.', 'See what each person needs to see, what to leave out and what to find out first.', 'Run the demo, check off their list with them, then send the follow-up.'],
+    about: 'Discovery told you what’s wrong. This helps you prove you can fix it, with a clickable demo of their problem being solved across the tools they use and the ones you’d add.',
+    how: ['Paste your discovery notes, then add their tech stack and what you’d bring in.', 'See what each person needs to see, what to leave out and what to find out first.', 'Walk through today and the fix, tool by tool. Check off their list together, then send the follow-up.'],
     app: 'demo-builder/',
     code: 'https://github.com/mikegiacco/mikegiacco.github.io/tree/main/demo-builder'
   }

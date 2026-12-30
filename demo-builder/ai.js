@@ -11,6 +11,8 @@ export function merge(s, r) {
   if (!s.thing.trim() && ok(r.thing, 30)) s.thing = r.thing
   if (!s.examples.trim() && five(r.examples)) s.examples = r.examples.join('\n')
   if (five(r.steps)) r.steps.forEach((x, i) => s.words['auto.' + i] ??= x)
+  const { clues, why, plan, message } = r.story || {}
+  for (const [k, x] of [...(Array.isArray(clues) ? clues : []).map((x, i) => ['clue' + i, x]), ['why', why], ['plan', plan], ['msg', message]]) if (ok(x)) s.words['flow.' + k] ??= x
   const picked = (Array.isArray(r.moments) ? r.moments : []).filter((m, i, a) => Object.hasOwn(kinds, m?.kind) && a.findIndex(x => x?.kind === m.kind) === i).map(m => {
     const lines = (Array.isArray(m.quotes) ? m.quotes : []).filter(q => q && flat(q.text).length > 8 && source.includes(flat(q.text))).map(q => ({ who: s.people.some(p => p.name === q.who) ? q.who : '', text: q.text }))
     const now = s.moments.find(x => x.kind === m.kind)
@@ -24,7 +26,7 @@ export function merge(s, r) {
 
 export async function improve(s) {
   const r = await fetch(address + '/demo-builder', { method: 'POST', signal: AbortSignal.timeout(120000), headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + encodeURIComponent(saved()) },
-    body: JSON.stringify({ company: s.company, offer: s.offer, goal: s.goal, notes: s.notes.slice(0, 40000), kinds: Object.fromEntries(Object.entries(kinds).map(([k, v]) => [k, v.name])) }) })
+    body: JSON.stringify({ company: s.company, offer: s.offer, goal: s.goal, stack: s.stack, notes: s.notes.slice(0, 40000), kinds: Object.fromEntries(Object.entries(kinds).map(([k, v]) => [k, v.name])) }) })
   if (!r.ok) throw Error(r.status)
   merge(s, await r.json())
 }
