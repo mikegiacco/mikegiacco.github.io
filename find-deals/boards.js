@@ -1,4 +1,4 @@
-import { plain, lines, clues, boss, mentions } from './clues.js'
+import { plain, lines, clues, boss, mentions, funding } from './clues.js'
 
 const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json() }
 const job = (title, place, date, url, text) => ({ title: title.trim(), place: place || '', date: date ? new Date(date).toISOString().slice(0, 10) : '', url, text })
@@ -13,14 +13,15 @@ export const sites = Object.keys(read)
 export async function board(path) {
   const [site, ...id] = path.split('/'), jobs = await read[site](id.join('/')), seen = {}
   for (const j of jobs) for (const s of j.lines = lines(j.text)) seen[s] = (seen[s] || 0) + 1
-  return jobs.map(j => ({ ...j, clues: clues(j.lines, s => seen[s] > 3), boss: boss(j.text), tools: mentions(j.text) }))
+  const raised = funding(Object.keys(seen).sort((a, b) => seen[b] - seen[a]))
+  return Object.assign(jobs.map(j => ({ ...j, clues: clues(j.lines, s => seen[s] > 3), boss: boss(j.text), tools: mentions(j.text) })), { raised })
 }
 
 export async function open(link) {
   const m = link.match(/(greenhouse|ashby|lever)[^/]*\/(?:embed\/job_board\?for=)?([^/?#&]+)(?:\/(?:jobs\/)?([\w-]+))?/i)
   if (!m) return
   const path = `${m[1].toLowerCase()}/${decodeURIComponent(m[2])}`, jobs = await board(path)
-  return { board: path, name: m[2][0].toUpperCase() + m[2].slice(1), open: jobs.length, jobs: (m[3] && jobs.filter(j => j.url.includes(m[3])) || jobs).map(row) }
+  return { board: path, name: m[2][0].toUpperCase() + m[2].slice(1), open: jobs.length, raised: jobs.raised, jobs: (m[3] && jobs.filter(j => j.url.includes(m[3])) || jobs).map(row) }
 }
 export async function lookup(name) {
   for (const s of sites) { const c = await open(`https://${s}/${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`).catch(() => 0); if (c?.jobs.length) return { ...c, name } }
@@ -29,6 +30,7 @@ export const pasted = (text, title, date) => row({ title: title || text.trim().s
 
 const did = "'?s? (to (acquire|buy|raise|open|expand|cut|lay off|go public)|raises|raised|hits|acquires|acquired|buys|expands|lays off|cuts|postpones|valued at|agrees to (buy|acquire))\\b", bought = '(acquires?|acquisition of|buys?|merges? with) '
 export const news = async name => {
+  if (name === 'Radiant') return []
   const { hits } = await get(`https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=100&restrictSearchableAttributes=title&query=${encodeURIComponent(`"${name}"`)}&numericFilters=created_at_i>${Math.floor(Date.now() / 1000) - 31536000}`)
   const n = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), about = new RegExp(`\\b${n}${did}|${bought}${n}(?![\\w-]| [A-Z])`, 'i')
   return hits.filter((h, i) => h.url && about.test(h.title) && hits.findIndex(x => x.url === h.url) === i).slice(0, 3).map(h => ({ title: h.title, date: h.created_at.slice(0, 10), url: h.url }))

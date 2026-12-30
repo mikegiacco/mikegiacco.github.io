@@ -11,8 +11,8 @@ const kept = { get: () => { try { return JSON.parse(localStorage.deals || '[]') 
 const state = { text: '', view: 'start', open: false, better: new Map(), top: 6, note: '', smart: false, saved: new Set(kept.get()) }
 let companies = [], newcomers = [], updated, rows = [], p, moves = [], run = 0, filter
 
-const examples = [['Salesforce implementations'], ['a small CRM system', 's', 'm'], ['TV and film production'], ['forklifts'], ['recruiting services', 's', 'm']]
-const sizes = { s: ['SMB', 'under 200 people'], m: ['Mid Market', '200 to 999 people'], e: ['Enterprise', '1,000 to 4,999 people'], h: ['HyperScale', '5,000 people or more'] }
+const examples = [['Salesforce implementations'], ['a small CRM system', 's', 'h', 'm'], ['TV and film production'], ['forklifts'], ['recruiting services', 's', 'h', 'm']]
+const sizes = { s: ['SMB', 'under 200 people'], h: ['HyperScale', 'under 1,000 people, growing on Series A, B, C or later'], m: ['Mid Market', '200 to 999 people'], e: ['Enterprise', '1,000 people or more'] }
 const industries = ['AI', 'Aerospace', 'Automotive', 'Education', 'Energy', 'Finance', 'Food', 'Health', 'HR', 'Logistics', 'Manufacturing', 'Media', 'Property', 'Retail', 'Security', 'Services', 'Software', 'Travel']
 const kinds = { hiring: ['Hiring for it', /gap|team|works|early|surge|load/], new: ['Building something new', /new/], change: ['Changing how it works', /change/], opened: ['Opened, moved or added a location', /opened|site|moved/], won: ['Won government work', /won/] }
 const groups = { size: Object.entries(sizes).map(([k, v]) => [k, v[0], v[1]]), industry: industries.map(k => [k, k]), kind: Object.entries(kinds).map(([k, v]) => [k, v[0]]), service: Object.entries(needs).map(([k, n]) => [k, n.name]) }
@@ -32,7 +32,7 @@ const filters = () => { const on = active(); return `<details id="filters" ${sta
     ${[['size', 'Company size'], ['industry', 'Industry'], ['kind', 'What’s happening'], ...p.around.length ? [] : [['service', 'What you offer, going by what you typed']]].map(([g, t]) => `<fieldset><legend>${t}</legend>${groups[g].map(x => chip(g, x, (g === 'service' ? p.needs : filter[g]).includes(x[0]))).join('')}</fieldset>`).join('')}
     <div class="row"><label>Match<br>${choose('min', [[0, 'Any'], [60, '60% or better'], [75, '75% or better'], [85, '85% or better']])}</label><label>Clue from<br>${choose('days', [[0, 'Any time'], [30, 'Last 30 days'], [90, 'Last 90 days']])}</label><label>Location<br><input id="place" value="${esc(filter.place)}" placeholder="New York"></label></div></div></details>
   ${on.length ? `<p class="tags on">${on.map(([g, x]) => `<button data-do="drop" data-g="${g}" data-k="${x[0]}" aria-label="Remove ${x[1]}">${x[1]} <span aria-hidden="true">×</span></button>`).join('')}<button data-do="clear">Clear all</button></p>` : ''}` }
-const tags = r => { const { c } = r, n = needs[p.needs.includes(r.main.job.need) ? r.main.job.need : p.needs[0]]?.name; return `<p class="tags">${sizes[c.size] ? `<button data-do="tag" data-g="size" data-k="${c.size}" title="${sizes[c.size][1]}, my estimate">${sizes[c.size][0]}</button>` : ''}${c.industry ? `<button data-do="tag" data-g="industry" data-k="${c.industry}">${c.industry}</button>` : ''}${c.offers ? `<span>${c.fresh ? c.offers[0].toUpperCase() + c.offers.slice(1) : `Offers ${esc(c.offers)}`}</span>` : ''}${c.fresh || !n ? '' : `<span class="need">Needs: ${p.around.length ? `${p.around[0]} work` : n.toLowerCase()}</span>`}</p>` }
+const tags = r => { const { c } = r, n = needs[p.needs.includes(r.main.job.need) ? r.main.job.need : p.needs[0]]?.name; return `<p class="tags">${sizes[c.size] ? `<button data-do="tag" data-g="size" data-k="${c.size}" title="${sizes[c.size][1]}, my estimate">${sizes[c.size][0]}</button>` : ''}${c.industry ? `<button data-do="tag" data-g="industry" data-k="${c.industry}">${c.industry}</button>` : ''}${c.funding ? `<span>${esc(c.funding)}</span>` : ''}${c.offers ? `<span>${c.fresh ? c.offers[0].toUpperCase() + c.offers.slice(1) : `Offers ${esc(c.offers)}`}</span>` : ''}${c.fresh || !n ? '' : `<span class="need">Needs: ${p.around.length ? `${p.around[0]} work` : n.toLowerCase()}</span>`}</p>` }
 const score = r => r.parts ? `<details class="match"><summary>${r.match}% match</summary><ul>${r.parts.map(([t, n, max]) => `<li><span>${t}</span><b>${n}${max ? ` of ${max}` : ''}</b></li>`).join('')}</ul><p>My own scoring. It ranks the clues, it doesn’t predict a sale.</p></details>` : ''
 
 const card = (r, i) => {
@@ -126,8 +126,8 @@ const actions = {
   copy: (d, el) => { const t = el.previousElementSibling; return navigator.clipboard.writeText(t.value).then(() => el.textContent = 'Copied', () => t.select()) },
   csv() {
     const cell = v => `"${String(v || '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`
-    const lines = rows.map(r => { const t = { ...theory(r, p), ...r.better }; return [r.c.name, r.match ? r.match + '%' : '', sizes[r.c.size]?.[0], r.c.industry, r.c.offers, t.head, t.why, t.angle, theory(r, p).who, t.ask, r.main.job.title, r.main.job.url] })
-    Object.assign(document.createElement('a'), { download: 'deals.csv', href: URL.createObjectURL(new Blob(['\ufeff' + [['Company', 'Match', 'Size (estimate)', 'Industry', 'What they offer', 'Theory (a guess)', 'Why', 'Your way in', 'Who to approach', 'Open with', 'Clue', 'Link'], ...lines].map(r => r.map(cell).join()).join('\n')], { type: 'text/csv' })) }).click()
+    const lines = rows.map(r => { const t = { ...theory(r, p), ...r.better }; return [r.c.name, r.match ? r.match + '%' : '', sizes[r.c.size]?.[0], r.c.funding, r.c.industry, r.c.offers, t.head, t.why, t.angle, theory(r, p).who, t.ask, r.main.job.title, r.main.job.url] })
+    Object.assign(document.createElement('a'), { download: 'deals.csv', href: URL.createObjectURL(new Blob(['\ufeff' + [['Company', 'Match', 'Size (estimate)', 'Funding', 'Industry', 'What they offer', 'Theory (a guess)', 'Why', 'Your way in', 'Who to approach', 'Open with', 'Clue', 'Link'], ...lines].map(r => r.map(cell).join()).join('\n')], { type: 'text/csv' })) }).click()
   }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b) actions[b.dataset.do](b.dataset, b) })
@@ -138,7 +138,7 @@ document.addEventListener('submit', async e => {
   const typed = $('#text').value.trim()
   if (typed !== state.text) filter.service = null
   state.text = typed
-  if (profile(state.text).small && !filter.size.length) filter.size = ['s', 'm']
+  if (profile(state.text).small && !filter.size.length) filter.size = ['s', 'h', 'm']
   search()
 })
 

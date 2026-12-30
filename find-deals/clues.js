@@ -23,3 +23,9 @@ export function clues(all, common = () => false) {
 }
 
 export const boss = text => text.match(/\breport(?:s|ing)? (?:directly |in )*(?:in)?to (?:the |our |a )?((?=[^.,;()\n]*(?:Director|Head|VP|Vice President|Chief|Manager|Lead|Officer|President|Counsel|Controller|C[A-Z]O\b))[A-Z][\w&\/ -]{4,60}?)(?=[.,;()\n]| and | who | in | while | with | based | to )/)?.[1].trim() || ''
+
+const round = /\b(?:our|raised|raising|recent|recently|announced|closed|completed|following|funding)\b(?:[^.]|\.\d){0,80}\bSeries ([A-K])\b|\bSeries ([A-K]) (?:company|funding|fundrais|round|startup backed)/, sum = /\braised\b[^.]{0,45}?((?:US)?[$€£][\d.,]+ ?\+?(?:[MB]\b|[mb]illion|bn))|((?:US)?[$€£][\d.,]+ ?(?:[MB]|[mb]illion)\+?) (?:in funding|raised)/i
+export const funding = (all, year = new Date().getFullYear()) => {
+  const text = all.filter(s => (round.test(s) || sum.test(s)) && !/experience|ideally|customers? (that|who)|startups? \(|blog post|founders?\b|deal cycle|clients|portfolio/i.test(s) && Math.max(...(s.match(/\b20[12]\d\b/g) || [year])) >= year - 2).map(s => ({ s, r: s.match(round), m: s.match(sum) }))[0]
+  return text && [text.r ? `Series ${text.r[1] || text.r[2]}` : `Raised ${text.m[1] || text.m[2]}`, text.s.replace(/ ?https?:\S+/g, '').slice(0, 300)]
+}

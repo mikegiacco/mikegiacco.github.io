@@ -57,15 +57,15 @@ export function read(c, p, now) {
   if (lately.length > 2 && lately.length / c.open > .12) add('surge', 1.5 + Math.min(2, lately.length / c.open * 4), `${lately.length} of their ${many(c.open, 'open job')} are new ${team} jobs from the last 30 days.`, lately[0])
   const stuck = c.jobs.filter(j => age(j.date, now) > 60)
   if (/recruit|staffing/i.test(p.text) && stuck.length > 3 && stuck.length / c.open > .2) add('load', 3 + stuck.length / c.open * 3, `${stuck.length} of their ${many(c.open, 'open job')} have been up for more than two months.`, stuck[0])
-  if (!p.around.length && (c.size === 's' || c.size === 'm' && c.open < 45) && lately.length && lately.length < 3) add('early', 3, `They’re ${c.size === 's' ? 'a small company' : 'still growing and'} hiring for ${team} right now: ${lately[0].title}.`, lately[0])
+  if (!p.around.length && (c.size === 's' || /[mh]/.test(c.size) && c.open < 45) && lately.length && lately.length < 3) add('early', 3, `They’re ${c.size === 's' ? 'a small company' : 'still growing and'} hiring for ${team} right now: ${lately[0].title}.`, lately[0])
   if (p.stack) {
     const crew = c.jobs.filter(j => j.need === p.stack.team), named = p.stack.tools.map(t => [t, crew.filter(j => j.tools.includes(t)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1])[0]
     if (named) add('taken', -5, `Their ${team} posts mention ${named[0]}, so they probably already have ${p.stack.name}.`)
     else if (crew.length > 1) add('blank', 2.5, `None of their ${crew.length} ${team} posts name ${p.stack.name} we know. That’s a hint, not proof.`)
   }
   if (p.around.length) { const n = c.jobs.filter(j => p.around.some(t => j.tools.includes(t))).length; if (n > 1) add('uses', 1, `${n} of their job posts mention ${p.around.join(' or ')}, so they already run on it.`) }
-  const money = c.stage || c.news?.find(n => /rais(es|ed)|series [a-h]\b/i.test(n.title))
-  if (money) add('money', 1.5, c.stage ? `They describe themselves as ${c.stage}, so there’s likely fresh money and pressure to grow.` : `They raised money: ${money.title}.`, null)
+  const money = c.raised || c.stage || deal(c)
+  if (money) add('money', 1.5, c.raised ? `They’re growing on investors’ money. Their own posts say: “${c.raised[1].replace(/[.\s]+$/, '')}.”` : c.stage ? `They describe themselves as ${c.stage}, so there’s likely fresh money and pressure to grow.` : `They raised money: ${money.title} (${day(money.date)}).`)
   const cuts = c.news?.find(n => /lay(s|ing)? ?off|layoffs|cuts? .*(staff|jobs|headcount|workforce|%)/i.test(n.title))
   if (cuts) add('cuts', -1, `Go carefully, they also cut jobs this year: ${cuts.title}.`)
   const main = found.filter(f => /gap|team|works|new|change/.test(f.kind)).sort((a, b) => lift(b) - lift(a))[0] || !p.around.length && found.find(f => /load|surge|early/.test(f.kind))
@@ -112,7 +112,9 @@ export function theory(r, p) {
   return { head: `${c.name} ${main.kind === 'new' || main.kind === 'change' || !heads[main.kind] ? move(main.quote) || heads[main.kind](r, p) : heads[main.kind](r, p)}`, why, angle, ask, wrong: crew ? 'They may already have everything these hires need.' : wrong, who: j?.boss ? `The post says this role reports to the ${j.boss}. Start there.` : `Probably the ${n.who}. The post doesn’t say.`,
     mail: `Hi [first name],\n\nI saw ${c.name} is hiring for ${j.title}.${main.quote ? ` One line stood out: “${main.quote.replace(/[.\s]+$/, '')}.”` : ''}\n\n${ask}\n\nI ask because we sell ${p.text}, and this is often when it helps most. Worth 15 minutes next week?\n\n[Your name]` }
 }
-export const prepare = c => ({ ...c, size: c.size === 's' && c.open > 60 ? 'm' : c.size, jobs: c.jobs.map(([title, place, date, url, clues, boss, t]) => ({ title, place, date, url, clues, boss, tools: t.map(i => tools[i]), need: classify(title) })) })
+const deal = c => c.news?.find(n => /rais(es|ed)\b.*\d ?(m|b)|series [a-k]\b/i.test(n.title))
+const label = c => c.raised?.[0] || c.stage?.match(/series [a-k]/i)?.[0].replace(/series (.)/i, (_, x) => `Series ${x.toUpperCase()}`) || (deal(c) ? deal(c).title.match(/series [a-k]\b/i)?.[0] || 'Raised this year' : '')
+export const prepare = c => ({ ...c, funding: label(c), size: /[sm]/.test(c.size) && label(c) ? 'h' : c.size, jobs: c.jobs.map(([title, place, date, url, clues, boss, t]) => ({ title, place, date, url, clues, boss, tools: t.map(i => tools[i]), need: classify(title) })) })
 export function find(companies, p, now) {
   const own = p.stack?.tools || p.around
   return companies.filter(c => !own.includes(c.name)).map(c => read(c, p, now)).filter(r => r.main && r.score >= (r.c.size === 's' ? 4.8 : 5.5)).sort((a, b) => b.score - a.score)

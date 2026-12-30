@@ -15,7 +15,7 @@ await Promise.all([...Array(16)].map(async () => {
     try {
       const jobs = await board(c.board)
       if (!jobs.length) throw new Error('no jobs')
-      results.push({ ...c, open: jobs.length, checked: today, history: { ...was?.history, [today]: jobs.length }, news: await news(c.name).catch(() => was?.news || []),
+      results.push({ ...c, open: jobs.length, raised: jobs.raised, checked: today, history: { ...was?.history, [today]: jobs.length }, news: await news(c.name).catch(() => was?.news || []),
         jobs: jobs.filter(j => j.date >= since).sort((a, b) => b.date.localeCompare(a.date)).map(row) })
     } catch (e) { console.log(c.board, e.message); if (was) results.push(was) }
   }
