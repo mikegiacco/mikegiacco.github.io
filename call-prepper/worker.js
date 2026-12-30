@@ -1,4 +1,5 @@
 import { prompts } from '../find-deals/prompts.js'
+import { prompt } from '../demo-builder/prompt.js'
 
 const site = 'https://mikegiacco.github.io'
 const headers = { 'Access-Control-Allow-Origin': site, 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Content-Type': 'application/json' }
@@ -23,8 +24,9 @@ export default {
     const body = await request.text()
     if (request.method !== 'POST' || body.length > 80000) return new Response('{}', { status: 400, headers })
     if (body === '{}') return new Response('{}', { headers })
-    let system = rules
-    if (new URL(request.url).pathname === '/find-deals') {
+    const { pathname } = new URL(request.url)
+    let system = pathname === '/demo-builder' ? prompt : rules
+    if (pathname === '/find-deals') {
       try { system = Object.hasOwn(prompts, JSON.parse(body).job) && prompts[JSON.parse(body).job] } catch { system = '' }
       if (!system) return new Response('{}', { status: 400, headers })
     }
